@@ -270,7 +270,7 @@
     display: flex; flex-direction: column; align-items: center;
   }
   .bubble {
-    position: relative;
+    position: relative; align-self: flex-start; margin-left: 4px;
     background: #fff; color: #24304d;
     font-weight: 900; font-size: clamp(12px, 2.2vw, 16px); letter-spacing: .04em;
     padding: 7px 12px; border-radius: 14px; margin-bottom: 2px;
@@ -280,7 +280,7 @@
     white-space: nowrap;
   }
   .bubble::after {
-    content: ""; position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%);
+    content: ""; position: absolute; left: 34px; bottom: -6px;
     border: 7px solid transparent; border-top-color: #fff; border-bottom: 0;
   }
   .bubble.show { opacity: 1; transform: none; }
