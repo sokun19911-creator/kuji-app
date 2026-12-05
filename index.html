@@ -1104,7 +1104,7 @@
       sceneOverlay.setAttribute('data-heat', 'normal');
       sceneTitle.textContent = 'そろえば あたり…！';
       resetPanels();
-      spinPanels(90);
+      spinPanels(140);
       spawnBalls(8);
       setMascot(mascotScene, 'cheer', 'まわれ〜！');
       sceneOverlay.classList.add('show');
@@ -1164,7 +1164,7 @@
           sceneFlash.classList.add('go');
           sceneBigShow('全回転！', 'gold');
           resetPanels();
-          spinPanels(70);
+          spinPanels(120);
           setMascot(mascotScene, 'cheer', 'もういちど！');
         }, 4300);
         setTimeout(function () { stopPanel(0, '★', 'sym-gold'); }, 5300);
@@ -1251,9 +1251,9 @@
           panels[1].classList.add('slow', 'rev');
           sceneTitle.textContent = 'あれ…？ さかまわり…！？';
         }, 4600);
-        setTimeout(function () { setSpinSpeed(80); }, 5400);
-        setTimeout(function () { setSpinSpeed(330); }, 5950);
-        setTimeout(function () { setSpinSpeed(120); }, 6550);
+        setTimeout(function () { setSpinSpeed(130); }, 5400);
+        setTimeout(function () { setSpinSpeed(480); }, 5950);
+        setTimeout(function () { setSpinSpeed(200); }, 6550);
         oseAt(6400);
         fakeStopAt(7400);
         setTimeout(resolveFinal, 8300);
@@ -1263,7 +1263,7 @@
       setTimeout(function () {
         if (resolved) return;
         panels[1].classList.add('slow');
-        setSpinSpeed(230);
+        setSpinSpeed(380);
         spawnBalls(6);
         sceneTitle.textContent = 'ゆっくり… ゆっくり…';
       }, at);
