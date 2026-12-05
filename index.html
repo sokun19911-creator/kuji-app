@@ -398,6 +398,51 @@
   @keyframes cutinMove { 0% { transform: translateX(106%); } 16% { transform: translateX(0); } 84% { transform: translateX(0); } 100% { transform: translateX(-106%); } }
   .cutin .mascot-wrap { position: relative; left: auto; bottom: auto; width: 76px; flex: none; }
   .cutin-text { font-weight: 900; color: #fff; letter-spacing: .14em; font-size: clamp(28px, 7.5vw, 46px); text-shadow: 0 3px 0 rgba(0,0,0,.3); }
+  .bg-rays {
+    position: absolute; left: 50%; top: 44%; width: 170vmax; aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    background: repeating-conic-gradient(from 0deg, rgba(255, 215, 64, .13) 0deg 8deg, transparent 8deg 20deg);
+    border-radius: 50%; opacity: 0; pointer-events: none;
+    -webkit-mask-image: radial-gradient(closest-side, #000 25%, transparent 70%);
+    mask-image: radial-gradient(closest-side, #000 25%, transparent 70%);
+  }
+  #sceneOverlay[data-heat="reach"] .bg-rays, #sceneOverlay[data-heat="gold"] .bg-rays { opacity: 1; animation: spin 16s linear infinite; }
+  .lamps { position: absolute; top: 0; bottom: 0; width: 26px; display: flex; flex-direction: column; justify-content: space-evenly; align-items: center; z-index: 3; }
+  .lamps.left { left: 5px; } .lamps.right { right: 5px; }
+  .lamp { width: 15px; height: 15px; border-radius: 50%; background: #39406b; box-shadow: inset 0 0 4px rgba(0,0,0,.55); }
+  #sceneOverlay[data-heat="reach"] .lamp { background: #ff5252; animation: lampChase .45s linear infinite; }
+  #sceneOverlay[data-heat="gold"] .lamp { background: #ffd740; animation: lampChase .3s linear infinite; }
+  #sceneOverlay[data-heat="rainbow"] .lamp { animation: lampChase .28s linear infinite, lampHue .9s linear infinite; }
+  .lamps .lamp:nth-child(2) { animation-delay: .07s; } .lamps .lamp:nth-child(3) { animation-delay: .14s; }
+  .lamps .lamp:nth-child(4) { animation-delay: .21s; } .lamps .lamp:nth-child(5) { animation-delay: .28s; }
+  .lamps .lamp:nth-child(6) { animation-delay: .35s; }
+  @keyframes lampChase { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+  @keyframes lampHue { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(360deg); } }
+  .balls { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }
+  .ball {
+    position: absolute; top: -26px; width: 16px; height: 16px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 32%, #ffffff, #c3cbdd 55%, #7c8db0);
+    box-shadow: 0 2px 5px rgba(0,0,0,.35);
+    animation-name: ballFall; animation-timing-function: cubic-bezier(.35, .55, .65, 1); animation-fill-mode: forwards;
+  }
+  @keyframes ballFall { to { transform: translateY(108vh); } }
+  .panel.slow span { animation-duration: .34s; }
+  .panel.drop span { animation: panelDrop .5s ease-in forwards; }
+  @keyframes panelDrop { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(46%); opacity: .35; } }
+  .panel.shake-hard { animation: shakeHard .45s linear; }
+  @keyframes shakeHard { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px) rotate(-2deg); } 40% { transform: translateX(6px) rotate(2deg); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
+  .ose-btn {
+    position: absolute; bottom: 8%; left: 50%; z-index: 7;
+    width: 118px; height: 118px; border-radius: 50%;
+    transform: translateX(-50%) scale(0);
+    background: radial-gradient(circle at 35% 30%, #ff8a80, #d32f2f 58%, #8e1414);
+    border: 4px solid #ffd740; color: #fff;
+    font-family: inherit; font-weight: 900; font-size: 29px; letter-spacing: .08em;
+    box-shadow: 0 12px 30px rgba(0,0,0,.5);
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .ose-btn.show { transform: translateX(-50%) scale(1); transition: transform .22s cubic-bezier(.2, 1.8, .4, 1); animation: osePulse .5s ease-in-out .25s infinite; }
+  @keyframes osePulse { 0%, 100% { box-shadow: 0 12px 30px rgba(0,0,0,.5), 0 0 0 0 rgba(255, 82, 82, .55); } 50% { box-shadow: 0 12px 30px rgba(0,0,0,.5), 0 0 0 24px rgba(255, 82, 82, 0); } }
 
   /* ---------- settings modal ---------- */
   .overlay {
@@ -458,7 +503,11 @@
 <div class="flash" id="flash"></div>
 
 <div id="sceneOverlay" data-heat="normal" aria-hidden="true">
+  <div class="bg-rays"></div>
   <div class="scene-flash" id="sceneFlash"></div>
+  <div class="lamps left"><div class="lamp"></div><div class="lamp"></div><div class="lamp"></div><div class="lamp"></div><div class="lamp"></div><div class="lamp"></div></div>
+  <div class="lamps right"><div class="lamp"></div><div class="lamp"></div><div class="lamp"></div><div class="lamp"></div><div class="lamp"></div><div class="lamp"></div></div>
+  <div class="balls" id="balls"></div>
   <div class="scene-title" id="sceneTitle">そろえば あたり…！</div>
   <div class="scene-big" id="sceneBig"></div>
   <div class="scene-stage">
@@ -473,6 +522,7 @@
     <div class="mascot-wrap" id="mascotCutin" data-state="cheer"></div>
     <div class="cutin-text">激アツ！</div>
   </div>
+  <button class="ose-btn" id="oseBtn" type="button">押せ！</button>
 </div>
 
 <div class="topbar">
@@ -702,22 +752,26 @@
   /* ---- pachinko panels ---- */
   var panels = [$('panel0'), $('panel1'), $('panel2')];
   var SYMS = ['★', '●', '▲', '◆', '7', '✚'];
-  var spinTimer = null;
-  function spinPanels() {
-    stopSpinPanels();
-    panels.forEach(function (p) { p.classList.add('spinning'); });
-    spinTimer = setInterval(function () {
-      panels.forEach(function (p) {
-        if (p.classList.contains('spinning')) {
-          p.querySelector('span').textContent = SYMS[Math.floor(Math.random() * SYMS.length)];
-        }
-      });
-    }, 90);
+  var spinTimer = null, spinDelay = 90;
+  function spinTick() {
+    panels.forEach(function (p) {
+      if (p.classList.contains('spinning')) {
+        p.querySelector('span').textContent = SYMS[Math.floor(Math.random() * SYMS.length)];
+      }
+    });
+    spinTimer = setTimeout(spinTick, spinDelay);
   }
-  function stopSpinPanels() { if (spinTimer) { clearInterval(spinTimer); spinTimer = null; } }
+  function spinPanels(delay) {
+    stopSpinPanels();
+    spinDelay = delay || 90;
+    panels.forEach(function (p) { p.classList.add('spinning'); });
+    spinTick();
+  }
+  function setSpinSpeed(delay) { spinDelay = delay; }
+  function stopSpinPanels() { if (spinTimer) { clearTimeout(spinTimer); spinTimer = null; } }
   function stopPanel(i, sym, cls) {
     var p = panels[i], s = p.querySelector('span');
-    p.classList.remove('spinning');
+    p.classList.remove('spinning', 'slow');
     p.classList.remove('stopped'); void p.offsetWidth; p.classList.add('stopped');
     s.textContent = sym; s.className = cls || '';
     tone(1250, 0, 0.06, 'square', 0.13);
@@ -726,8 +780,8 @@
   function resetPanels() {
     stopSpinPanels();
     panels.forEach(function (p) {
-      p.classList.remove('stopped', 'spinning');
-      var s = p.querySelector('span'); s.textContent = '？'; s.className = '';
+      p.classList.remove('stopped', 'spinning', 'slow', 'drop', 'shake-hard');
+      var s = p.querySelector('span'); s.textContent = '？'; s.className = ''; s.style.animation = '';
     });
   }
   function sceneBigShow(text, cls) {
@@ -737,6 +791,32 @@
     sceneBig.classList.add('show');
     if (cls) sceneBig.classList.add(cls);
   }
+
+  /* ---- pachinko extras: balls, reach music, push button ---- */
+  var ballsBox = $('balls'), oseBtn = $('oseBtn');
+  function spawnBalls(n) {
+    for (var i = 0; i < n; i++) {
+      var b = document.createElement('div');
+      b.className = 'ball';
+      b.style.left = (2 + Math.random() * 94) + '%';
+      b.style.animationDuration = (0.85 + Math.random() * 0.55) + 's';
+      b.style.animationDelay = (Math.random() * 0.45) + 's';
+      ballsBox.appendChild(b);
+    }
+    setTimeout(function () { ballsBox.innerHTML = ''; }, 2600);
+  }
+  var musicTimer = null, musicStep = 0;
+  var MUSIC = [262, 262, 330, 262, 262, 330, 392, 330];
+  function startReachMusic() {
+    stopReachMusic();
+    musicStep = 0;
+    musicTimer = setInterval(function () {
+      tone(MUSIC[musicStep % MUSIC.length], 0, 0.13, 'triangle', 0.075);
+      if (musicStep % 2 === 0) tone(131, 0, 0.13, 'sine', 0.09);
+      musicStep++;
+    }, 168);
+  }
+  function stopReachMusic() { if (musicTimer) { clearInterval(musicTimer); musicTimer = null; } }
   function setMascot(wrap, state, text) {
     wrap.setAttribute('data-state', state);
     var b = wrap.querySelector('.bubble');
@@ -898,6 +978,10 @@
   }
   function resetDraw() {
     drawing = false;
+    activeResolve = null;
+    stopReachMusic();
+    oseBtn.classList.remove('show');
+    ballsBox.innerHTML = '';
     sceneOverlay.classList.remove('show');
     sceneOverlay.setAttribute('data-heat', 'normal');
     cutin.classList.remove('go');
@@ -942,78 +1026,124 @@
       rattle(1.1);
       hint.textContent = 'なにが出るかな…？';
     }, 480);
-    /* 3) cut to the pachinko scene: the mascot spins the panels */
+    /* 3) cut to the pachinko scene: reels spin, balls fly */
+    var resolved = false;
+    function resolveFinal() {
+      if (resolved) return;
+      resolved = true;
+      activeResolve = null;
+      stopReachMusic();
+      oseBtn.classList.remove('show');
+      stopSpinPanels();
+      if (rank === 1) {
+        stopPanel(1, '★', 'sym-gold');
+        sceneOverlay.setAttribute('data-heat', 'rainbow');
+        sceneFlash.classList.remove('go'); void sceneFlash.offsetWidth; sceneFlash.classList.add('go');
+        sceneBigShow('大当たり！！', 'gold');
+        sceneTitle.textContent = 'すごい…！';
+        setMascot(mascotScene, 'win', 'そろった〜！');
+        spawnBalls(26);
+        shineSound();
+      } else if (rank === 2) {
+        stopPanel(1, '★', 'sym-blue');
+        panels[0].querySelector('span').className = 'sym-blue';
+        panels[2].querySelector('span').className = 'sym-blue';
+        sceneBigShow('あたり！', 'blue');
+        sceneTitle.textContent = 'そろった！';
+        setMascot(mascotScene, 'happy', 'そろった！');
+        spawnBalls(12);
+        shineSound();
+      } else {
+        var pC = panels[1], sC = pC.querySelector('span');
+        pC.classList.remove('spinning', 'slow', 'stopped');
+        sC.textContent = '●'; sC.className = 'sym-miss';
+        pC.classList.add('drop');
+        sceneOverlay.setAttribute('data-heat', 'normal');
+        sceneBigShow('おしい…！', 'gray');
+        sceneTitle.textContent = 'あと ひとつだった…';
+        setMascot(mascotScene, 'thanks', 'おしかった〜');
+        poofSound();
+      }
+      setTimeout(function () { finishWithCapsule(rank); }, 1500);
+    }
+    activeResolve = resolveFinal;
+
     setTimeout(function () {
       machine.classList.remove('drawing');
       handleBtn.classList.remove('spinning');
       sceneOverlay.setAttribute('data-heat', 'normal');
       sceneTitle.textContent = 'そろえば あたり…！';
       resetPanels();
-      spinPanels();
+      spinPanels(90);
+      spawnBalls(8);
       setMascot(mascotScene, 'cheer', 'まわれ〜！');
       sceneOverlay.classList.add('show');
       hint.textContent = '';
     }, 1700);
-    /* 4) reach! */
+    /* 4) left reel stops */
+    setTimeout(function () { stopPanel(0, '★', 'sym-gold'); }, 2600);
+    /* 5) right reel stops — reach! */
     setTimeout(function () {
+      stopPanel(2, '★', 'sym-gold');
       sceneOverlay.setAttribute('data-heat', 'reach');
       sceneBigShow('リーチ！', 'red');
-      tone(392, 0, 0.16, 'square', 0.14);
-      tone(523, 0.12, 0.22, 'square', 0.14);
-    }, 2150);
-    /* 5) first panel stops */
-    setTimeout(function () { stopPanel(0, '★', 'sym-gold'); }, 2750);
-    /* 6) second panel stops — one to go */
-    setTimeout(function () {
-      stopPanel(1, '★', 'sym-gold');
-      sceneBigShow('あと ひとつ！', 'red');
-      sceneTitle.textContent = 'あと ひとつ…！';
+      sceneTitle.textContent = 'まんなかが そろえば…！';
       setMascot(mascotScene, 'suspense', 'ドキドキ…');
-      drumroll(1.75);
-    }, 3450);
+      startReachMusic();
+    }, 3300);
+    /* 6) center reel slows down */
+    setTimeout(function () {
+      panels[1].classList.add('slow');
+      setSpinSpeed(230);
+      spawnBalls(6);
+      sceneTitle.textContent = 'ゆっくり… ゆっくり…';
+    }, 4700);
     /* 7) rank 1 only: the cut-in */
     setTimeout(function () {
-      if (rank !== 1) return;
+      if (rank !== 1 || resolved) return;
       sceneOverlay.setAttribute('data-heat', 'gold');
       setMascot(mascotCutin, 'cheer', null);
       cutin.classList.remove('go'); void cutin.offsetWidth; cutin.classList.add('go');
       tone(659, 0, 0.14, 'square', 0.13);
       tone(880, 0.12, 0.2, 'square', 0.13);
-    }, 4400);
-    /* 8) the last panel stops — the scene's outcome is the result */
+    }, 5600);
+    /* 8) push button prompt */
     setTimeout(function () {
-      stopSpinPanels();
-      if (rank === 1) {
-        stopPanel(2, '★', 'sym-gold');
-        sceneFlash.classList.remove('go'); void sceneFlash.offsetWidth; sceneFlash.classList.add('go');
-        sceneBigShow('大当たり！！', 'gold');
-        sceneTitle.textContent = 'すごい…！';
-        setMascot(mascotScene, 'win', 'そろった〜！');
-        shineSound();
-      } else if (rank === 2) {
-        stopPanel(2, '★', 'sym-blue');
-        sceneBigShow('あたり！', 'blue');
-        sceneTitle.textContent = 'そろった！';
-        setMascot(mascotScene, 'happy', 'そろった！');
-        shineSound();
-      } else {
-        stopPanel(2, '●', 'sym-miss');
-        sceneBigShow('おしい…！', 'gray');
-        sceneTitle.textContent = 'あと ひとつだった…';
-        setMascot(mascotScene, 'thanks', 'おしかった〜');
-        poofSound();
-      }
-    }, 5350);
-    /* 9) back to the machine: capsule drops into the tray */
+      if (resolved) return;
+      oseBtn.classList.add('show');
+      sceneTitle.textContent = 'ボタンを おして！';
+    }, 6100);
+    /* 9) fake stop: the center reel seems to land… then slips */
     setTimeout(function () {
-      sceneOverlay.classList.remove('show');
-      sceneOverlay.setAttribute('data-heat', 'normal');
-      trayLabel.style.visibility = 'hidden';
-      dropCapsule.classList.add('show');
-      pon();
-      hint.textContent = 'でてきた！';
-    }, 6500);
-    /* 10) capsule takes the stage and wiggles */
+      if (resolved) return;
+      oseBtn.classList.remove('show');
+      var cls = rank === 1 ? 'sym-gold' : rank === 2 ? 'sym-blue' : 'sym-gold';
+      stopPanel(1, '★', cls);
+      panels[1].classList.add('shake-hard');
+      sceneBigShow('…！？', 'gold');
+      drumroll(0.7);
+    }, 7200);
+    /* 10) auto-resolve if the button was not pushed */
+    setTimeout(function () { resolveFinal(); }, 8100);
+  }
+
+  var activeResolve = null;
+  oseBtn.addEventListener('click', function () {
+    if (activeResolve) {
+      tone(1568, 0, 0.1, 'square', 0.16);
+      tone(2093, 0.08, 0.16, 'square', 0.14);
+      activeResolve();
+    }
+  });
+
+  function finishWithCapsule(rank) {
+    /* back to the machine: capsule drops into the tray */
+    sceneOverlay.classList.remove('show');
+    sceneOverlay.setAttribute('data-heat', 'normal');
+    trayLabel.style.visibility = 'hidden';
+    dropCapsule.classList.add('show');
+    pon();
+    hint.textContent = 'でてきた！';
     setTimeout(function () {
       dropCapsule.classList.remove('show');
       openStage.classList.add('show');
@@ -1021,8 +1151,7 @@
       drumroll(0.55);
       hint.textContent = 'あけるよ…！';
       setMascot(mascotGacha, 'suspense', 'ドキドキ…');
-    }, 7150);
-    /* 11) POP open + result */
+    }, 650);
     setTimeout(function () {
       openCapsule.classList.remove('wiggle');
       openCapsule.classList.add('opened');
@@ -1036,19 +1165,19 @@
       else setMascot(mascotGacha, 'thanks', 'ありがとう！');
       history['h' + rank] += 1;
       saveJSON(LS_HISTORY, history);
-    }, 7900);
+    }, 1450);
     setTimeout(function () {
       resultEl.textContent = rank + '等';
       resultEl.className = 'result rank' + rank;
       resultSub.textContent = SUBS[rank];
       resultWrap.classList.add('show');
       hint.textContent = '';
-    }, 8200);
+    }, 1750);
     setTimeout(function () {
       openStage.classList.remove('show');
       afterBtns.classList.add('show');
       drawing = false;
-    }, 8850);
+    }, 2400);
   }
   handleBtn.addEventListener('click', draw);
   $('againBtn').addEventListener('click', function () { resetDraw(); });
