@@ -317,9 +317,9 @@
     .mascot-wrap { width: 92px; left: 4px; bottom: 4px; }
   }
 
-  /* ---------- animation scene (bikkura-pon style) ---------- */
+  /* ---------- pachinko scene ---------- */
   #sceneOverlay {
-    position: fixed; inset: 0; z-index: 40;
+    position: fixed; inset: 0; z-index: 40; overflow: hidden;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh;
     background:
       radial-gradient(1200px 700px at 50% -10%, #2e3d6e 0%, transparent 60%),
@@ -328,54 +328,76 @@
     opacity: 0; pointer-events: none; transition: opacity .3s;
   }
   #sceneOverlay.show { opacity: 1; pointer-events: auto; }
+  #sceneOverlay[data-heat="reach"] {
+    background:
+      radial-gradient(1000px 640px at 50% 30%, rgba(255, 60, 40, .38) 0%, transparent 62%),
+      radial-gradient(900px 600px at 85% 110%, #3a1030 0%, transparent 55%),
+      linear-gradient(180deg, #260d18 0%, #3d1220 55%, #1c0a14 100%);
+  }
+  #sceneOverlay[data-heat="gold"] {
+    background:
+      radial-gradient(1000px 640px at 50% 30%, rgba(255, 190, 40, .45) 0%, transparent 62%),
+      radial-gradient(900px 600px at 85% 110%, #4a2c08 0%, transparent 55%),
+      linear-gradient(180deg, #2a1806 0%, #45300c 55%, #201304 100%);
+  }
+  .scene-flash { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+  .scene-flash.go { animation: rainbowFlash .8s steps(6) 1; }
+  @keyframes rainbowFlash { 0% { opacity: .5; background: #ff5252; } 20% { background: #ff9800; } 40% { background: #ffd740; } 60% { background: #69f0ae; } 80% { background: #40c4ff; } 100% { opacity: 0; background: #b388ff; } }
   .scene-title {
     font-weight: 900; letter-spacing: .14em; color: #fff;
     font-size: clamp(20px, 4.5vw, 34px); text-shadow: 0 3px 12px rgba(0,0,0,.5);
     min-height: 1.4em; text-align: center; padding: 0 12px;
   }
+  .scene-big {
+    position: absolute; top: 11%; left: 0; right: 0; z-index: 5;
+    text-align: center; pointer-events: none;
+    font-weight: 900; letter-spacing: .08em; color: #fff;
+    font-size: clamp(42px, 11vw, 86px);
+    text-shadow: 0 4px 0 rgba(0,0,0,.28), 0 12px 30px rgba(0,0,0,.55);
+    opacity: 0;
+  }
+  .scene-big.show { animation: bigPop 1.6s cubic-bezier(.2, 1.6, .4, 1) forwards; }
+  @keyframes bigPop { 0% { opacity: 0; transform: scale(.4) rotate(-4deg); } 16% { opacity: 1; transform: scale(1.14) rotate(1deg); } 26% { transform: scale(1); } 78% { opacity: 1; } 100% { opacity: 0; transform: scale(1.03); } }
+  .scene-big.red { color: #ff5252; }
+  .scene-big.gold { color: #ffd740; }
+  .scene-big.blue { color: #7ec8ff; }
+  .scene-big.gray { color: #cfd4dd; }
   .scene-stage {
     position: relative;
-    display: flex; align-items: flex-end; gap: clamp(2px, 2vw, 18px);
+    display: flex; flex-direction: column; align-items: center; gap: 1.6vh;
     padding: 0 10px;
   }
-  .scene-stage .mascot-wrap { position: relative; left: auto; bottom: auto; width: clamp(104px, 20vw, 150px); }
-  .chest-wrap { position: relative; width: clamp(180px, 38vw, 280px); }
-  .chest-svg { width: 100%; height: auto; display: block; overflow: visible; }
-  .chest { transform-box: fill-box; transform-origin: 50% 100%; }
-  #sceneOverlay[data-phase="struggle"] .chest { animation: chestWiggle .16s linear infinite; }
-  @keyframes chestWiggle { 0% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg); } 100% { transform: rotate(-1.6deg); } }
-  .chest-lid { transform-box: fill-box; transform-origin: 4% 96%; transition: transform .5s cubic-bezier(.25, 1.7, .45, 1); }
-  #sceneOverlay[data-phase="struggle"] .chest-lid { animation: lidCreak 1.9s ease-in-out infinite; }
-  @keyframes lidCreak { 0%, 55%, 100% { transform: rotate(0deg); } 65% { transform: rotate(-7deg); } 75% { transform: rotate(-2deg); } 85% { transform: rotate(-10deg); } }
-  #sceneOverlay[data-phase="open"] .chest-lid { animation: none; transform: rotate(-104deg); }
-  #sceneOverlay[data-phase="open"][data-rank="3"] .chest-lid { transform: rotate(-34deg); }
-  .scene-glow {
-    position: absolute; left: 50%; top: 2%; width: 74%; aspect-ratio: 1.5;
-    transform: translate(-50%, -38%) scale(.4);
-    border-radius: 50%; opacity: 0; pointer-events: none;
-    transition: opacity .3s, transform .5s cubic-bezier(.2, 1.6, .4, 1);
+  .panels { display: flex; gap: clamp(8px, 2.5vw, 16px); }
+  .panel {
+    width: clamp(78px, 20vw, 114px); aspect-ratio: .92;
+    background: linear-gradient(180deg, #2b3350, #1a1f38);
+    border: 3px solid #ffd9a8; border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 10px 24px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.15);
+    overflow: hidden;
   }
-  #sceneOverlay[data-phase="open"] .scene-glow { opacity: 1; transform: translate(-50%, -38%) scale(1); }
-  #sceneOverlay[data-rank="1"] .scene-glow { background: radial-gradient(closest-side, #fff8d6 0%, #ffd740 45%, rgba(255, 183, 0, .55) 70%, transparent 100%); filter: blur(2px); }
-  #sceneOverlay[data-rank="2"] .scene-glow { background: radial-gradient(closest-side, #ffffff 0%, #bfe6ff 50%, rgba(140, 200, 255, .45) 75%, transparent 100%); filter: blur(2px); }
-  #sceneOverlay[data-rank="3"] .scene-glow { display: none; }
-  .scene-rays {
-    position: absolute; left: 50%; top: 16%; width: 190%; aspect-ratio: 1;
-    transform: translate(-50%, -50%);
-    background: repeating-conic-gradient(from 0deg, rgba(255, 215, 64, .30) 0deg 9deg, transparent 9deg 22deg);
-    border-radius: 50%; opacity: 0; pointer-events: none;
-    -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent 72%);
-    mask-image: radial-gradient(closest-side, #000 30%, transparent 72%);
+  .panel span { font-size: clamp(44px, 12vw, 64px); font-weight: 900; color: #8d97b8; line-height: 1; }
+  .panel.spinning span { animation: panelSpin .12s linear infinite; color: #aeb8d4; }
+  @keyframes panelSpin { 0% { transform: translateY(-32%); opacity: .35; } 50% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(32%); opacity: .35; } }
+  .panel.stopped { animation: panelStop .45s cubic-bezier(.2, 2.2, .4, 1); }
+  @keyframes panelStop { 0% { transform: scale(1); } 40% { transform: scale(1.15); } 100% { transform: scale(1); } }
+  .panel span.sym-gold { color: #ffd740; text-shadow: 0 0 18px rgba(255, 215, 64, .85); }
+  .panel span.sym-blue { color: #7ec8ff; text-shadow: 0 0 14px rgba(126, 200, 255, .75); }
+  .panel span.sym-miss { color: #5f6a88; }
+  .scene-stage .mascot-wrap { position: relative; left: auto; bottom: auto; width: clamp(122px, 25vw, 172px); }
+  .cutin {
+    position: absolute; left: 0; right: 0; top: 40%; z-index: 6;
+    display: flex; align-items: center; gap: 12px;
+    background: linear-gradient(90deg, rgba(183, 28, 28, .94), rgba(255, 87, 34, .94));
+    border-top: 3px solid #ffd740; border-bottom: 3px solid #ffd740;
+    padding: 4px 16px;
+    transform: translateX(106%);
+    pointer-events: none;
   }
-  #sceneOverlay[data-phase="open"][data-rank="1"] .scene-rays { opacity: 1; animation: spin 7s linear infinite; }
-  .puff {
-    position: absolute; left: 50%; top: 4%; width: 34%; aspect-ratio: 1;
-    transform: translate(-50%, -30%) scale(.3);
-    background: radial-gradient(closest-side, #cfd4dd 0%, rgba(180, 188, 200, .6) 60%, transparent 100%);
-    border-radius: 50%; opacity: 0; pointer-events: none;
-  }
-  #sceneOverlay[data-phase="open"][data-rank="3"] .puff { animation: puffUp .7s ease-out forwards; }
-  @keyframes puffUp { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.3); } 35% { opacity: .95; } 100% { opacity: 0; transform: translate(-50%, -95%) scale(1.25); } }
+  .cutin.go { animation: cutinMove 1.6s cubic-bezier(.3, .9, .3, 1) forwards; }
+  @keyframes cutinMove { 0% { transform: translateX(106%); } 16% { transform: translateX(0); } 84% { transform: translateX(0); } 100% { transform: translateX(-106%); } }
+  .cutin .mascot-wrap { position: relative; left: auto; bottom: auto; width: 76px; flex: none; }
+  .cutin-text { font-weight: 900; color: #fff; letter-spacing: .14em; font-size: clamp(28px, 7.5vw, 46px); text-shadow: 0 3px 0 rgba(0,0,0,.3); }
 
   /* ---------- settings modal ---------- */
   .overlay {
@@ -435,30 +457,21 @@
 <canvas id="confetti"></canvas>
 <div class="flash" id="flash"></div>
 
-<div id="sceneOverlay" data-phase="struggle" data-rank="1" aria-hidden="true">
-  <div class="scene-title" id="sceneTitle">なにかが おきる…！？</div>
+<div id="sceneOverlay" data-heat="normal" aria-hidden="true">
+  <div class="scene-flash" id="sceneFlash"></div>
+  <div class="scene-title" id="sceneTitle">そろえば あたり…！</div>
+  <div class="scene-big" id="sceneBig"></div>
   <div class="scene-stage">
-    <div class="mascot-wrap" id="mascotScene" data-state="suspense"></div>
-    <div class="chest-wrap">
-      <div class="scene-rays"></div>
-      <div class="scene-glow"></div>
-      <div class="puff"></div>
-      <svg class="chest-svg" viewBox="0 0 120 108" aria-hidden="true">
-        <ellipse cx="60" cy="100" rx="52" ry="6.5" fill="rgba(0,0,0,.28)"/>
-        <g class="chest">
-          <rect x="10" y="38" width="100" height="60" rx="8" fill="#8a5a2b" stroke="#5d3a17" stroke-width="2.5"/>
-          <rect x="10" y="56" width="100" height="9" fill="#6f4520"/>
-          <rect x="52" y="38" width="16" height="60" fill="#c9973f"/>
-          <g class="chest-lid">
-            <path d="M10 40 L10 30 Q10 8 60 8 Q110 8 110 30 L110 40 Z" fill="#a06a33" stroke="#5d3a17" stroke-width="2.5"/>
-            <path d="M52 9.5 Q60 8.6 68 9.5 L68 40 L52 40 Z" fill="#c9973f"/>
-          </g>
-          <rect x="51" y="34" width="18" height="20" rx="4" fill="#e9b949" stroke="#8a6a14" stroke-width="2"/>
-          <circle cx="60" cy="42" r="3.4" fill="#5d3a17"/>
-          <rect x="58.2" y="42" width="3.6" height="6.5" rx="1.8" fill="#5d3a17"/>
-        </g>
-      </svg>
+    <div class="panels">
+      <div class="panel" id="panel0"><span>？</span></div>
+      <div class="panel" id="panel1"><span>？</span></div>
+      <div class="panel" id="panel2"><span>？</span></div>
     </div>
+    <div class="mascot-wrap" id="mascotScene" data-state="cheer"></div>
+  </div>
+  <div class="cutin" id="cutin">
+    <div class="mascot-wrap" id="mascotCutin" data-state="cheer"></div>
+    <div class="cutin-text">激アツ！</div>
   </div>
 </div>
 
@@ -682,7 +695,48 @@
   var mascotStart = setupMascot('mascotStart');
   var mascotGacha = setupMascot('mascotGacha');
   var mascotScene = setupMascot('mascotScene');
+  var mascotCutin = setupMascot('mascotCutin');
   var sceneOverlay = $('sceneOverlay'), sceneTitle = $('sceneTitle');
+  var sceneBig = $('sceneBig'), sceneFlash = $('sceneFlash'), cutin = $('cutin');
+
+  /* ---- pachinko panels ---- */
+  var panels = [$('panel0'), $('panel1'), $('panel2')];
+  var SYMS = ['★', '●', '▲', '◆', '7', '✚'];
+  var spinTimer = null;
+  function spinPanels() {
+    stopSpinPanels();
+    panels.forEach(function (p) { p.classList.add('spinning'); });
+    spinTimer = setInterval(function () {
+      panels.forEach(function (p) {
+        if (p.classList.contains('spinning')) {
+          p.querySelector('span').textContent = SYMS[Math.floor(Math.random() * SYMS.length)];
+        }
+      });
+    }, 90);
+  }
+  function stopSpinPanels() { if (spinTimer) { clearInterval(spinTimer); spinTimer = null; } }
+  function stopPanel(i, sym, cls) {
+    var p = panels[i], s = p.querySelector('span');
+    p.classList.remove('spinning');
+    p.classList.remove('stopped'); void p.offsetWidth; p.classList.add('stopped');
+    s.textContent = sym; s.className = cls || '';
+    tone(1250, 0, 0.06, 'square', 0.13);
+    tone(760, 0.05, 0.09, 'square', 0.12);
+  }
+  function resetPanels() {
+    stopSpinPanels();
+    panels.forEach(function (p) {
+      p.classList.remove('stopped', 'spinning');
+      var s = p.querySelector('span'); s.textContent = '？'; s.className = '';
+    });
+  }
+  function sceneBigShow(text, cls) {
+    sceneBig.className = 'scene-big';
+    void sceneBig.offsetWidth;
+    sceneBig.textContent = text;
+    sceneBig.classList.add('show');
+    if (cls) sceneBig.classList.add(cls);
+  }
   function setMascot(wrap, state, text) {
     wrap.setAttribute('data-state', state);
     var b = wrap.querySelector('.bubble');
@@ -845,6 +899,9 @@
   function resetDraw() {
     drawing = false;
     sceneOverlay.classList.remove('show');
+    sceneOverlay.setAttribute('data-heat', 'normal');
+    cutin.classList.remove('go');
+    resetPanels();
     machine.classList.remove('drawing');
     handleBtn.classList.remove('spinning');
     handleBtn.disabled = false;
@@ -885,53 +942,87 @@
       rattle(1.1);
       hint.textContent = 'なにが出るかな…？';
     }, 480);
-    /* 3) cut to the animation scene: the mascot vs. the treasure chest */
+    /* 3) cut to the pachinko scene: the mascot spins the panels */
     setTimeout(function () {
       machine.classList.remove('drawing');
       handleBtn.classList.remove('spinning');
-      sceneOverlay.setAttribute('data-rank', String(rank));
-      sceneOverlay.setAttribute('data-phase', 'struggle');
-      sceneTitle.textContent = 'たからばこだ…！ あけられるか…！？';
-      setMascot(mascotScene, 'suspense', 'あけろ〜！');
+      sceneOverlay.setAttribute('data-heat', 'normal');
+      sceneTitle.textContent = 'そろえば あたり…！';
+      resetPanels();
+      spinPanels();
+      setMascot(mascotScene, 'cheer', 'まわれ〜！');
       sceneOverlay.classList.add('show');
-      buildSound(1.7);
       hint.textContent = '';
-    }, 1800);
-    /* 4) the chest bursts open — its glow tells the result first */
+    }, 1700);
+    /* 4) reach! */
     setTimeout(function () {
-      sceneOverlay.setAttribute('data-phase', 'open');
+      sceneOverlay.setAttribute('data-heat', 'reach');
+      sceneBigShow('リーチ！', 'red');
+      tone(392, 0, 0.16, 'square', 0.14);
+      tone(523, 0.12, 0.22, 'square', 0.14);
+    }, 2150);
+    /* 5) first panel stops */
+    setTimeout(function () { stopPanel(0, '★', 'sym-gold'); }, 2750);
+    /* 6) second panel stops — one to go */
+    setTimeout(function () {
+      stopPanel(1, '★', 'sym-gold');
+      sceneBigShow('あと ひとつ！', 'red');
+      sceneTitle.textContent = 'あと ひとつ…！';
+      setMascot(mascotScene, 'suspense', 'ドキドキ…');
+      drumroll(1.75);
+    }, 3450);
+    /* 7) rank 1 only: the cut-in */
+    setTimeout(function () {
+      if (rank !== 1) return;
+      sceneOverlay.setAttribute('data-heat', 'gold');
+      setMascot(mascotCutin, 'cheer', null);
+      cutin.classList.remove('go'); void cutin.offsetWidth; cutin.classList.add('go');
+      tone(659, 0, 0.14, 'square', 0.13);
+      tone(880, 0.12, 0.2, 'square', 0.13);
+    }, 4400);
+    /* 8) the last panel stops — the scene's outcome is the result */
+    setTimeout(function () {
+      stopSpinPanels();
       if (rank === 1) {
-        sceneTitle.textContent = 'まぶしい…！ これは…！';
-        setMascot(mascotScene, 'win', 'すごい…！');
+        stopPanel(2, '★', 'sym-gold');
+        sceneFlash.classList.remove('go'); void sceneFlash.offsetWidth; sceneFlash.classList.add('go');
+        sceneBigShow('大当たり！！', 'gold');
+        sceneTitle.textContent = 'すごい…！';
+        setMascot(mascotScene, 'win', 'そろった〜！');
         shineSound();
       } else if (rank === 2) {
-        sceneTitle.textContent = 'ひらいた…！';
-        setMascot(mascotScene, 'happy', 'やった！');
+        stopPanel(2, '★', 'sym-blue');
+        sceneBigShow('あたり！', 'blue');
+        sceneTitle.textContent = 'そろった！';
+        setMascot(mascotScene, 'happy', 'そろった！');
         shineSound();
       } else {
-        sceneTitle.textContent = 'あれ…？';
-        setMascot(mascotScene, 'thanks', 'あれれ…？');
+        stopPanel(2, '●', 'sym-miss');
+        sceneBigShow('おしい…！', 'gray');
+        sceneTitle.textContent = 'あと ひとつだった…';
+        setMascot(mascotScene, 'thanks', 'おしかった〜');
         poofSound();
       }
-    }, 3550);
-    /* 5) back to the machine: capsule drops into the tray */
+    }, 5350);
+    /* 9) back to the machine: capsule drops into the tray */
     setTimeout(function () {
       sceneOverlay.classList.remove('show');
+      sceneOverlay.setAttribute('data-heat', 'normal');
       trayLabel.style.visibility = 'hidden';
       dropCapsule.classList.add('show');
       pon();
       hint.textContent = 'でてきた！';
-    }, 4450);
-    /* 6) capsule takes the stage and wiggles */
+    }, 6500);
+    /* 10) capsule takes the stage and wiggles */
     setTimeout(function () {
       dropCapsule.classList.remove('show');
       openStage.classList.add('show');
       openCapsule.classList.add('wiggle');
-      drumroll(0.6);
+      drumroll(0.55);
       hint.textContent = 'あけるよ…！';
       setMascot(mascotGacha, 'suspense', 'ドキドキ…');
-    }, 5150);
-    /* 7) POP open + result */
+    }, 7150);
+    /* 11) POP open + result */
     setTimeout(function () {
       openCapsule.classList.remove('wiggle');
       openCapsule.classList.add('opened');
@@ -945,19 +1036,19 @@
       else setMascot(mascotGacha, 'thanks', 'ありがとう！');
       history['h' + rank] += 1;
       saveJSON(LS_HISTORY, history);
-    }, 5950);
+    }, 7900);
     setTimeout(function () {
       resultEl.textContent = rank + '等';
       resultEl.className = 'result rank' + rank;
       resultSub.textContent = SUBS[rank];
       resultWrap.classList.add('show');
       hint.textContent = '';
-    }, 6250);
+    }, 8200);
     setTimeout(function () {
       openStage.classList.remove('show');
       afterBtns.classList.add('show');
       drawing = false;
-    }, 6900);
+    }, 8850);
   }
   handleBtn.addEventListener('click', draw);
   $('againBtn').addEventListener('click', function () { resetDraw(); });
