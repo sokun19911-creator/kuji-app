@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>くじ引きアプリ｜スマホ販売イベント用</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+    background: radial-gradient(1200px 700px at 50% -10%, #2b3a8f 0%, #141a3d 55%, #0a0e26 100%);
+    color: #fff;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+
+  /* ---------- top bar ---------- */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px; z-index: 30;
+  }
+  .topbar .title { font-size: clamp(15px, 2.4vw, 22px); font-weight: 800; letter-spacing: .08em; opacity: .9; }
+  .topbar .tools { display: flex; gap: 10px; }
+  .icon-btn {
+    width: 52px; height: 52px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.35);
+    background: rgba(255,255,255,.10); color: #fff;
+    font-size: 24px; line-height: 1; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .icon-btn:active { background: rgba(255,255,255,.28); }
+
+  /* ---------- layout ---------- */
+  main {
+    height: 100dvh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: clamp(10px, 2.5vh, 26px);
+    padding: 70px 16px 20px;
+  }
+  .headline {
+    font-size: clamp(26px, 5.2vw, 54px); font-weight: 900; letter-spacing: .06em;
+    text-shadow: 0 3px 0 rgba(0,0,0,.35), 0 0 26px rgba(255,214,64,.35);
+    text-align: center;
+  }
+  .headline .accent { color: #ffd740; }
+
+  /* ---------- gacha machine ---------- */
+  .machine { position: relative; width: clamp(210px, 34vh, 320px); }
+  .dome {
+    position: relative;
+    width: 100%; aspect-ratio: 1 / 0.92;
+    background: radial-gradient(circle at 35% 25%, rgba(255,255,255,.55), rgba(255,255,255,.08) 55%, rgba(140,180,255,.12));
+    border: 4px solid rgba(255,255,255,.65);
+    border-radius: 50% 50% 46% 46% / 58% 58% 42% 42%;
+    overflow: hidden;
+    box-shadow: inset 0 -18px 34px rgba(0,0,0,.28), 0 10px 24px rgba(0,0,0,.35);
+  }
+  .capsule {
+    position: absolute; width: 21%; aspect-ratio: 1;
+    border-radius: 50%;
+    box-shadow: inset -4px -6px 0 rgba(0,0,0,.18), inset 3px 4px 0 rgba(255,255,255,.35);
+  }
+  .machine-base {
+    margin: 8px auto 0; width: 72%; height: clamp(44px, 7vh, 64px);
+    background: linear-gradient(#e5534b, #b02a24);
+    border-radius: 14px; border: 3px solid rgba(255,255,255,.5);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 18px rgba(0,0,0,.4);
+  }
+  .machine-base .slot {
+    width: 46%; height: 55%; border-radius: 10px;
+    background: #5d130f; border: 2px solid rgba(255,255,255,.35);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: clamp(13px, 2vw, 18px); letter-spacing: .2em; color: #ffd9d6;
+  }
+  .drawing .dome { animation: shake .12s linear infinite; }
+  .drawing .capsule { animation: bounce .34s ease-in-out infinite alternate; }
+  @keyframes shake {
+    0% { transform: translate(0,0) rotate(0deg); }
+    25% { transform: translate(-5px, 2px) rotate(-1.6deg); }
+    50% { transform: translate(4px, -3px) rotate(1.4deg); }
+    75% { transform: translate(-3px, -2px) rotate(-1deg); }
+    100% { transform: translate(4px, 3px) rotate(1.6deg); }
+  }
+  @keyframes bounce {
+    from { transform: translateY(0) rotate(0deg); }
+    to   { transform: translateY(-16px) rotate(24deg); }
+  }
+
+  /* ---------- result ---------- */
+  .result-zone { min-height: clamp(96px, 20vh, 190px); display: flex; align-items: center; justify-content: center; }
+  .result {
+    font-size: clamp(80px, 19vw, 210px); font-weight: 900; line-height: 1;
+    letter-spacing: .02em; text-align: center; display: none;
+  }
+  .result.show { display: block; animation: pop .55s cubic-bezier(.2, 2.2, .4, 1) both; }
+  @keyframes pop {
+    0% { transform: scale(.2) rotate(-6deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+  .result.rank1 {
+    color: #ffdf3d;
+    text-shadow: 0 0 12px rgba(255,200,0,.9), 0 0 46px rgba(255,160,0,.75), 0 6px 0 #9c6b00, 0 12px 30px rgba(0,0,0,.55);
+    animation: pop .55s cubic-bezier(.2, 2.2, .4, 1) both, glow 1s ease-in-out .6s infinite alternate;
+  }
+  @keyframes glow {
+    from { text-shadow: 0 0 12px rgba(255,200,0,.9), 0 0 46px rgba(255,160,0,.75), 0 6px 0 #9c6b00, 0 12px 30px rgba(0,0,0,.55); }
+    to   { text-shadow: 0 0 22px rgba(255,220,80,1), 0 0 80px rgba(255,180,0,.95), 0 6px 0 #9c6b00, 0 12px 30px rgba(0,0,0,.55); }
+  }
+  .result.rank2 {
+    color: #eef2f7;
+    text-shadow: 0 0 14px rgba(210,225,245,.85), 0 0 40px rgba(150,180,220,.6), 0 6px 0 #5d6d82, 0 12px 30px rgba(0,0,0,.55);
+  }
+  .result.rank3 {
+    color: #ffb37a;
+    text-shadow: 0 0 10px rgba(255,150,80,.55), 0 5px 0 #8a4d16, 0 10px 24px rgba(0,0,0,.5);
+  }
+  .result-sub { text-align: center; font-size: clamp(17px, 3.4vw, 30px); font-weight: 800; display: none; margin-top: 2px; }
+  .result-sub.show { display: block; animation: fadeUp .4s .25s both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- draw button ---------- */
+  .draw-btn {
+    font-family: inherit;
+    font-size: clamp(30px, 6vw, 56px); font-weight: 900; letter-spacing: .1em;
+    color: #fff; background: linear-gradient(#ff7043, #e53935);
+    border: 4px solid #ffd9d2; border-radius: 999px;
+    padding: clamp(14px, 2.6vh, 24px) clamp(42px, 9vw, 96px);
+    cursor: pointer; box-shadow: 0 10px 0 #8f1d18, 0 18px 34px rgba(0,0,0,.5);
+    transition: transform .06s, box-shadow .06s, filter .2s;
+  }
+  .draw-btn:active { transform: translateY(7px); box-shadow: 0 3px 0 #8f1d18, 0 8px 18px rgba(0,0,0,.5); }
+  .draw-btn:disabled { filter: grayscale(.45) brightness(.75); cursor: default; transform: none; }
+  .hint { font-size: clamp(13px, 2vw, 17px); opacity: .75; font-weight: 700; }
+
+  /* ---------- confetti ---------- */
+  #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 20; }
+
+  /* ---------- settings modal ---------- */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(4,6,20,.72);
+    display: none; align-items: center; justify-content: center; z-index: 40; padding: 14px;
+  }
+  .overlay.open { display: flex; }
+  .modal {
+    background: #fff; color: #1c2333; width: min(560px, 100%);
+    max-height: 92dvh; overflow-y: auto;
+    border-radius: 18px; padding: 22px 22px 18px;
+  }
+  .modal h2 { font-size: 21px; margin-bottom: 6px; }
+  .modal h3 { font-size: 16px; margin: 20px 0 8px; border-top: 1px solid #e3e7f0; padding-top: 16px; }
+  .modal p.note { font-size: 13px; color: #5a6480; }
+  .prob-row { display: flex; align-items: center; gap: 10px; margin: 10px 0; }
+  .prob-row label { width: 64px; font-weight: 800; font-size: 17px; }
+  .prob-row input {
+    flex: 1; font-size: 19px; font-weight: 700; padding: 10px 12px;
+    border: 2px solid #c6cede; border-radius: 10px; text-align: right; font-family: inherit;
+  }
+  .prob-row .unit { font-weight: 800; }
+  .total-line { display: flex; justify-content: space-between; font-weight: 800; font-size: 16px; margin-top: 6px; }
+  .total-line .bad { color: #d32f2f; }
+  .total-line .ok { color: #2e7d32; }
+  .error { color: #d32f2f; font-weight: 700; font-size: 14px; min-height: 20px; margin-top: 4px; }
+  .btn-row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .btn {
+    font-family: inherit; font-size: 16px; font-weight: 800;
+    border-radius: 10px; padding: 12px 18px; cursor: pointer; border: 2px solid transparent;
+  }
+  .btn-primary { background: #1d4fd7; color: #fff; flex: 1; }
+  .btn-ghost { background: #eef1f8; color: #24304d; border-color: #c6cede; }
+  .btn-danger { background: #fdecea; color: #b3261e; border-color: #f3b8b3; }
+  .history-grid { display: flex; gap: 10px; }
+  .history-cell {
+    flex: 1; text-align: center; background: #f2f5fb; border-radius: 12px; padding: 10px 4px;
+  }
+  .history-cell .rank { font-weight: 900; font-size: 15px; }
+  .history-cell .count { font-weight: 900; font-size: 30px; }
+  .history-cell .count small { font-size: 14px; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<canvas id="confetti"></canvas>
+
+<div class="topbar">
+  <div class="title">🎯 くじ引き</div>
+  <div class="tools">
+    <button class="icon-btn" id="muteBtn" type="button" aria-label="音声オン・オフ">🔊</button>
+    <button class="icon-btn" id="fsBtn" type="button" aria-label="フルスクリーン">⛶</button>
+    <button class="icon-btn" id="settingsBtn" type="button" aria-label="設定">⚙</button>
+  </div>
+</div>
+
+<main id="stage">
+  <div class="headline">スマホフェア <span class="accent">大抽選会</span></div>
+
+  <div class="machine" id="machine" aria-hidden="true">
+    <div class="dome" id="dome"></div>
+    <div class="machine-base"><div class="slot">くじ</div></div>
+  </div>
+
+  <div>
+    <div class="result-zone">
+      <div class="result" id="result"></div>
+    </div>
+    <div class="result-sub" id="resultSub"></div>
+  </div>
+
+  <button class="draw-btn" id="drawBtn" type="button">くじを引く</button>
+  <div class="hint" id="hint">ボタンをタップしてね！</div>
+</main>
+
+<!-- settings modal -->
+<div class="overlay" id="overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <h2 id="settingsTitle">設定</h2>
+    <p class="note">各等の確率を設定します。合計が100%になるようにしてください。設定はこの端末に保存されます。</p>
+
+    <div class="prob-row">
+      <label for="p1">1等</label>
+      <input type="number" id="p1" min="0" max="100" step="0.1" inputmode="decimal">
+      <span class="unit">%</span>
+    </div>
+    <div class="prob-row">
+      <label for="p2">2等</label>
+      <input type="number" id="p2" min="0" max="100" step="0.1" inputmode="decimal">
+      <span class="unit">%</span>
+    </div>
+    <div class="prob-row">
+      <label for="p3">3等</label>
+      <input type="number" id="p3" min="0" max="100" step="0.1" inputmode="decimal">
+      <span class="unit">%</span>
+    </div>
+    <div class="total-line"><span>合計</span><span id="totalVal">100%</span></div>
+    <div class="error" id="probError"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="saveBtn" type="button">保存する</button>
+      <button class="btn btn-ghost" id="defaultBtn" type="button">初期値に戻す</button>
+    </div>
+
+    <h3>抽選履歴</h3>
+    <div class="history-grid">
+      <div class="history-cell"><div class="rank">1等</div><div class="count"><span id="h1">0</span><small> 回</small></div></div>
+      <div class="history-cell"><div class="rank">2等</div><div class="count"><span id="h2">0</span><small> 回</small></div></div>
+      <div class="history-cell"><div class="rank">3等</div><div class="count"><span id="h3">0</span><small> 回</small></div></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-danger" id="resetHistoryBtn" type="button">履歴をリセット</button>
+      <button class="btn btn-ghost" id="closeBtn" type="button" style="flex:1">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= settings & storage ================= */
+  var DEFAULTS = { p1: 5, p2: 25, p3: 70 };
+  var LS_SETTINGS = 'kujiApp.settings.v1';
+  var LS_HISTORY  = 'kujiApp.history.v1';
+  var LS_MUTED    = 'kujiApp.muted.v1';
+
+  function loadJSON(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      var v = JSON.parse(raw);
+      return (v && typeof v === 'object') ? v : fallback;
+    } catch (e) { return fallback; }
+  }
+  function saveJSON(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+  }
+
+  var settings = loadJSON(LS_SETTINGS, { p1: DEFAULTS.p1, p2: DEFAULTS.p2, p3: DEFAULTS.p3 });
+  ['p1', 'p2', 'p3'].forEach(function (k) {
+    if (typeof settings[k] !== 'number' || isNaN(settings[k]) || settings[k] < 0 || settings[k] > 100) {
+      settings[k] = DEFAULTS[k];
+    }
+  });
+
+  var history = loadJSON(LS_HISTORY, { r1: 0, r2: 0, r3: 0 });
+  ['r1', 'r2', 'r3'].forEach(function (k) {
+    if (typeof history[k] !== 'number' || isNaN(history[k]) || history[k] < 0) history[k] = 0;
+  });
+
+  var muted = false;
+  try { muted = localStorage.getItem(LS_MUTED) === '1'; } catch (e) {}
+
+  /* ================= DOM ================= */
+  var $ = function (id) { return document.getElementById(id); };
+  var machine = $('machine'), dome = $('dome');
+  var resultEl = $('result'), resultSub = $('resultSub');
+  var drawBtn = $('drawBtn'), hint = $('hint');
+  var muteBtn = $('muteBtn'), fsBtn = $('fsBtn'), settingsBtn = $('settingsBtn');
+  var overlay = $('overlay');
+  var inputs = { p1: $('p1'), p2: $('p2'), p3: $('p3') };
+  var totalVal = $('totalVal'), probError = $('probError');
+  var histEls = { r1: $('h1'), r2: $('h2'), r3: $('h3') };
+
+  /* capsules inside the dome */
+  var CAPSULE_COLORS = ['#ef5350', '#42a5f5', '#66bb6a', '#ffca28', '#ab47bc', '#26a69a', '#ffa726', '#ec407a'];
+  (function buildCapsules() {
+    var positions = [
+      [6, 58], [26, 66], [47, 60], [67, 64], [16, 38],
+      [38, 42], [58, 38], [76, 44], [28, 18], [52, 14], [70, 20]
+    ];
+    positions.forEach(function (pos, i) {
+      var c = document.createElement('div');
+      c.className = 'capsule';
+      c.style.left = pos[0] + '%';
+      c.style.top = pos[1] + '%';
+      c.style.background = 'linear-gradient(180deg, ' + CAPSULE_COLORS[i % CAPSULE_COLORS.length] + ' 0 48%, #f5f5f5 52% 100%)';
+      c.style.animationDelay = (i * 0.05) + 's';
+      dome.appendChild(c);
+    });
+  })();
+
+  /* ================= audio (WebAudio, no files) ================= */
+  var audioCtx = null;
+  function ensureAudio() {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) { try { audioCtx = new AC(); } catch (e) { audioCtx = null; } }
+    }
+    if (audioCtx && audioCtx.state === 'suspended') { audioCtx.resume(); }
+    return audioCtx;
+  }
+  function tone(freq, start, dur, type, vol, glideTo) {
+    if (!audioCtx || muted) return;
+    var t0 = audioCtx.currentTime + start;
+    var osc = audioCtx.createOscillator();
+    var gain = audioCtx.createGain();
+    osc.type = type || 'square';
+    osc.frequency.setValueAtTime(freq, t0);
+    if (glideTo) osc.frequency.exponentialRampToValueAtTime(glideTo, t0 + dur);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(vol || 0.12, t0 + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t0); osc.stop(t0 + dur + 0.05);
+  }
+  var drumTimer = null;
+  function startDrumroll() {
+    if (!audioCtx || muted) return;
+    stopDrumroll();
+    var step = 0;
+    drumTimer = setInterval(function () {
+      if (!audioCtx || muted) return;
+      var dur = 2.1;
+      var t = audioCtx.createOscillator();
+      var g = audioCtx.createGain();
+      var now = audioCtx.currentTime;
+      t.type = 'triangle';
+      t.frequency.value = (step % 2 === 0) ? 160 : 130;
+      g.gain.setValueAtTime(0.10, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+      t.connect(g); g.connect(audioCtx.destination);
+      t.start(now); t.stop(now + 0.05);
+      step++;
+      if (step > Math.floor(dur / 0.055)) stopDrumroll();
+    }, 55);
+  }
+  function stopDrumroll() {
+    if (drumTimer) { clearInterval(drumTimer); drumTimer = null; }
+  }
+  function playFanfare(rank) {
+    if (!audioCtx || muted) return;
+    if (rank === 1) {
+      // grand fanfare: repeated ascending arpeggio + chord
+      var seq = [523.25, 659.25, 783.99, 1046.5];
+      for (var r = 0; r < 2; r++) {
+        seq.forEach(function (f, i) { tone(f, r * 0.42 + i * 0.1, 0.22, 'square', 0.10); });
+      }
+      [523.25, 659.25, 783.99, 1046.5].forEach(function (f) {
+        tone(f, 0.86, 0.9, 'square', 0.09);
+        tone(f / 2, 0.86, 0.9, 'triangle', 0.10);
+      });
+    } else if (rank === 2) {
+      [659.25, 783.99, 1046.5].forEach(function (f, i) { tone(f, i * 0.11, 0.3, 'triangle', 0.13); });
+      tone(1318.5, 0.36, 0.5, 'triangle', 0.11);
+    } else {
+      tone(587.33, 0, 0.18, 'sine', 0.14);
+      tone(880.0, 0.14, 0.3, 'sine', 0.12);
+    }
+  }
+
+  /* ================= confetti (hand-rolled) ================= */
+  var canvas = $('confetti'), ctx = canvas.getContext('2d');
+  var particles = [], confettiRunning = false;
+  function sizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', sizeCanvas);
+  sizeCanvas();
+
+  function spawnConfetti(count, palette) {
+    for (var i = 0; i < count; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.35,
+        w: 7 + Math.random() * 8,
+        h: 5 + Math.random() * 7,
+        vy: 2.2 + Math.random() * 3.6,
+        vx: -1.4 + Math.random() * 2.8,
+        rot: Math.random() * Math.PI * 2,
+        vr: -0.16 + Math.random() * 0.32,
+        color: palette[Math.floor(Math.random() * palette.length)],
+        circle: Math.random() < 0.3
+      });
+    }
+    if (!confettiRunning) {
+      confettiRunning = true;
+      requestAnimationFrame(confettiLoop);
+    }
+  }
+  function confettiLoop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles = particles.filter(function (p) { return p.y < canvas.height + 30; });
+    particles.forEach(function (p) {
+      p.x += p.vx + Math.sin(p.y / 42) * 0.9;
+      p.y += p.vy;
+      p.rot += p.vr;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      if (p.circle) {
+        ctx.beginPath(); ctx.arc(0, 0, p.w / 2, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * (0.4 + 0.6 * Math.abs(Math.sin(p.y / 30))));
+      }
+      ctx.restore();
+    });
+    if (particles.length > 0) {
+      requestAnimationFrame(confettiLoop);
+    } else {
+      confettiRunning = false;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+
+  /* ================= draw logic ================= */
+  var drawing = false;
+  var RANK_CONF = {
+    1: { label: '1等', sub: '🎉 おめでとうございます！ 🎉', cls: 'rank1',
+         confetti: 320, palette: ['#ffd700', '#ffec8b', '#ffb300', '#fff3b0', '#f9a825', '#ffffff'] },
+    2: { label: '2等', sub: 'おめでとうございます！', cls: 'rank2',
+         confetti: 150, palette: ['#cfd8dc', '#eceff1', '#90caf9', '#b0bec5', '#ffffff'] },
+    3: { label: '3等', sub: 'ありがとうございます！', cls: 'rank3',
+         confetti: 45, palette: ['#ffcc80', '#ffe0b2', '#ffb74d', '#ffffff'] }
+  };
+
+  function pickRank() {
+    var r = Math.random() * 100;
+    if (r < settings.p1) return 1;
+    if (r < settings.p1 + settings.p2) return 2;
+    return 3;
+  }
+
+  function draw() {
+    if (drawing) return;               // 連続タップ防止
+    ensureAudio();                     // ユーザー操作を起点に音声を初期化
+    drawing = true;
+    drawBtn.disabled = true;
+    drawBtn.textContent = '抽選中…';
+    hint.textContent = 'ドキドキ…';
+    resultEl.className = 'result';
+    resultEl.style.display = 'none';
+    resultSub.className = 'result-sub';
+    machine.classList.add('drawing');
+    startDrumroll();
+
+    var rank = pickRank();
+    setTimeout(function () {
+      stopDrumroll();
+      machine.classList.remove('drawing');
+      var conf = RANK_CONF[rank];
+      resultEl.textContent = conf.label;
+      resultEl.className = 'result show ' + conf.cls;
+      resultEl.style.display = 'block';
+      resultSub.textContent = conf.sub;
+      resultSub.className = 'result-sub show';
+      playFanfare(rank);
+      spawnConfetti(conf.confetti, conf.palette);
+
+      var key = 'r' + rank;
+      history[key] += 1;
+      saveJSON(LS_HISTORY, history);
+      renderHistory();
+
+      drawBtn.disabled = false;
+      drawBtn.textContent = 'もう一度引く';
+      hint.textContent = 'ボタンをタップしてね！';
+      drawing = false;
+    }, 2100);
+  }
+
+  drawBtn.addEventListener('click', draw);
+
+  /* ================= mute / fullscreen ================= */
+  function renderMute() { muteBtn.textContent = muted ? '🔇' : '🔊'; }
+  muteBtn.addEventListener('click', function () {
+    muted = !muted;
+    try { localStorage.setItem(LS_MUTED, muted ? '1' : '0'); } catch (e) {}
+    if (muted) stopDrumroll();
+    renderMute();
+  });
+  renderMute();
+
+  fsBtn.addEventListener('click', function () {
+    if (document.fullscreenElement) {
+      if (document.exitFullscreen) document.exitFullscreen();
+    } else if (document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(function () {});
+    }
+  });
+
+  /* ================= settings modal ================= */
+  function renderHistory() {
+    histEls.r1.textContent = history.r1;
+    histEls.r2.textContent = history.r2;
+    histEls.r3.textContent = history.r3;
+  }
+  function currentInputTotal() {
+    var t = 0;
+    ['p1', 'p2', 'p3'].forEach(function (k) {
+      var v = parseFloat(inputs[k].value);
+      if (!isNaN(v)) t += v;
+    });
+    return t;
+  }
+  function refreshTotal() {
+    var t = currentInputTotal();
+    var rounded = Math.round(t * 10) / 10;
+    totalVal.textContent = rounded + '%';
+    var ok = Math.abs(t - 100) < 0.001;
+    totalVal.className = ok ? 'ok' : 'bad';
+    return ok;
+  }
+  function openSettings() {
+    inputs.p1.value = settings.p1;
+    inputs.p2.value = settings.p2;
+    inputs.p3.value = settings.p3;
+    probError.textContent = '';
+    refreshTotal();
+    renderHistory();
+    overlay.classList.add('open');
+  }
+  function closeSettings() { overlay.classList.remove('open'); }
+
+  settingsBtn.addEventListener('click', openSettings);
+  $('closeBtn').addEventListener('click', closeSettings);
+  overlay.addEventListener('click', function (e) { if (e.target === overlay) closeSettings(); });
+  ['p1', 'p2', 'p3'].forEach(function (k) {
+    inputs[k].addEventListener('input', refreshTotal);
+  });
+
+  $('saveBtn').addEventListener('click', function () {
+    var vals = {}, valid = true;
+    ['p1', 'p2', 'p3'].forEach(function (k) {
+      var v = parseFloat(inputs[k].value);
+      if (isNaN(v) || v < 0 || v > 100) valid = false;
+      vals[k] = v;
+    });
+    if (!valid) {
+      probError.textContent = '確率は0〜100の数値で入力してください。';
+      return;
+    }
+    var total = vals.p1 + vals.p2 + vals.p3;
+    if (Math.abs(total - 100) >= 0.001) {
+      probError.textContent = '合計が100%になっていません（現在 ' + (Math.round(total * 10) / 10) + '%）。調整してください。';
+      return;
+    }
+    settings = vals;
+    saveJSON(LS_SETTINGS, settings);
+    probError.textContent = '';
+    closeSettings();
+  });
+
+  $('defaultBtn').addEventListener('click', function () {
+    inputs.p1.value = DEFAULTS.p1;
+    inputs.p2.value = DEFAULTS.p2;
+    inputs.p3.value = DEFAULTS.p3;
+    probError.textContent = '';
+    refreshTotal();
+  });
+
+  $('resetHistoryBtn').addEventListener('click', function () {
+    history = { r1: 0, r2: 0, r3: 0 };
+    saveJSON(LS_HISTORY, history);
+    renderHistory();
+  });
+
+  renderHistory();
+})();
+</script>
+</body>
+</html>
