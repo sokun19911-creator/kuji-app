@@ -1077,7 +1077,7 @@
       clearPatternFx();
       stopSpinPanels();
       if (rank === 1) {
-        stopPanel(1, '★', 'sym-gold');
+        stopPanel(1, rank === 1 ? '7' : '★', 'sym-gold');
         sceneOverlay.setAttribute('data-heat', 'rainbow');
         sceneFlash.className = 'scene-flash';
         void sceneFlash.offsetWidth;
@@ -1124,10 +1124,10 @@
       hint.textContent = '';
     }, 1700);
     /* 4) left reel stops */
-    setTimeout(function () { stopPanel(0, '★', 'sym-gold'); }, 2600);
+    setTimeout(function () { stopPanel(0, rank === 1 ? '7' : '★', 'sym-gold'); }, 2600);
     /* 5) right reel stops — reach! */
     setTimeout(function () {
-      stopPanel(2, '★', 'sym-gold');
+      stopPanel(2, rank === 1 ? '7' : '★', 'sym-gold');
       sceneOverlay.setAttribute('data-heat', 'reach');
       sceneBigShow('リーチ！', 'red');
       sceneTitle.textContent = 'まんなかが そろえば…！';
@@ -1179,9 +1179,9 @@
           spinPanels(120);
           setMascot(mascotScene, 'cheer', 'もういちど！');
         }, 4300);
-        setTimeout(function () { stopPanel(0, '★', 'sym-gold'); }, 5300);
+        setTimeout(function () { stopPanel(0, rank === 1 ? '7' : '★', 'sym-gold'); }, 5300);
         setTimeout(function () {
-          stopPanel(2, '★', 'sym-gold');
+          stopPanel(2, rank === 1 ? '7' : '★', 'sym-gold');
           sceneBigShow('リーチ！', 'red');
         }, 6000);
         slowCenter(6800);
@@ -1277,7 +1277,7 @@
         setTimeout(function () {
           if (resolved) return;
           oseBtn.classList.remove('show');
-          stopPanel(1, '★', rank === 2 ? 'sym-blue' : 'sym-gold');
+          stopPanel(1, rank === 1 ? '7' : '★', rank === 2 ? 'sym-blue' : 'sym-gold');
           panels[1].classList.add('shake-hard');
           sceneOverlay.classList.add('lamps-solid');
           sceneBigShow('…！？', 'gold');
@@ -1290,7 +1290,7 @@
         [5600, 6350, 7100].forEach(function (at) {
           setTimeout(function () {
             if (resolved) return;
-            stopPanel(1, '★', 'sym-gold');
+            stopPanel(1, rank === 1 ? '7' : '★', 'sym-gold');
             sceneTitle.textContent = 'そろう…！？';
             setTimeout(function () { if (!resolved) resumeCenter(); }, 380);
           }, at);
@@ -1390,7 +1390,7 @@
         if (resolved) return;
         oseBtn.classList.remove('show');
         var cls = rank === 2 ? 'sym-blue' : 'sym-gold';
-        stopPanel(1, '★', cls);
+        stopPanel(1, rank === 1 ? '7' : '★', cls);
         panels[1].classList.add('shake-hard');
         sceneBigShow('…！？', 'gold');
         drumroll(0.7);
