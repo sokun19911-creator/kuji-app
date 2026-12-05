@@ -443,6 +443,24 @@
   }
   .ose-btn.show { transform: translateX(-50%) scale(1); transition: transform .22s cubic-bezier(.2, 1.8, .4, 1); animation: osePulse .5s ease-in-out .25s infinite; }
   @keyframes osePulse { 0%, 100% { box-shadow: 0 12px 30px rgba(0,0,0,.5), 0 0 0 0 rgba(255, 82, 82, .55); } 50% { box-shadow: 0 12px 30px rgba(0,0,0,.5), 0 0 0 24px rgba(255, 82, 82, 0); } }
+  .ose-count { display: block; font-size: 14px; letter-spacing: .06em; margin-top: 2px; }
+  .blackout {
+    position: absolute; inset: 0; z-index: 4; background: #000;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 900; font-size: 42px; letter-spacing: .5em;
+    opacity: 0; pointer-events: none; transition: opacity .45s;
+  }
+  #sceneOverlay.blackout-on .blackout { opacity: 1; }
+  .panels { transition: none; }
+  .panels.zoom-center .panel { transition: transform .5s, opacity .5s; }
+  .panels.zoom-center .panel:nth-child(1), .panels.zoom-center .panel:nth-child(3) { opacity: .28; }
+  .panels.zoom-center .panel:nth-child(2) { transform: scale(1.8); z-index: 5; }
+  .panel.rev span { animation-direction: reverse; }
+  .mini-mascot { position: absolute; left: 0; bottom: 9%; width: 62px; z-index: 3; pointer-events: none; animation: walkAcross 2.6s linear forwards; }
+  .mini-mascot svg { width: 100%; height: auto; display: block; }
+  @keyframes walkAcross { from { transform: translateX(-18vw); } to { transform: translateX(112vw); } }
+  .scene-flash.white.go { animation: whiteFlash .5s ease-out 1; }
+  @keyframes whiteFlash { 0% { opacity: .92; background: #fff; } 100% { opacity: 0; background: #fff; } }
 
   /* ---------- settings modal ---------- */
   .overlay {
@@ -508,6 +526,7 @@
   <div class="lamps left"><div class="lamp"></div><div class="lamp"></div><div class="lamp"></div><div class="lamp"></div><div class="lamp"></div><div class="lamp"></div></div>
   <div class="lamps right"><div class="lamp"></div><div class="lamp"></div><div class="lamp"></div><div class="lamp"></div><div class="lamp"></div><div class="lamp"></div></div>
   <div class="balls" id="balls"></div>
+  <div class="blackout" id="blackout">…</div>
   <div class="scene-title" id="sceneTitle">そろえば あたり…！</div>
   <div class="scene-big" id="sceneBig"></div>
   <div class="scene-stage">
@@ -522,7 +541,7 @@
     <div class="mascot-wrap" id="mascotCutin" data-state="cheer"></div>
     <div class="cutin-text">激アツ！</div>
   </div>
-  <button class="ose-btn" id="oseBtn" type="button">押せ！</button>
+  <button class="ose-btn" id="oseBtn" type="button">押せ！<span class="ose-count" id="oseCount"></span></button>
 </div>
 
 <div class="topbar">
@@ -771,7 +790,7 @@
   function stopSpinPanels() { if (spinTimer) { clearTimeout(spinTimer); spinTimer = null; } }
   function stopPanel(i, sym, cls) {
     var p = panels[i], s = p.querySelector('span');
-    p.classList.remove('spinning', 'slow');
+    p.classList.remove('spinning', 'slow', 'rev');
     p.classList.remove('stopped'); void p.offsetWidth; p.classList.add('stopped');
     s.textContent = sym; s.className = cls || '';
     tone(1250, 0, 0.06, 'square', 0.13);
@@ -780,9 +799,10 @@
   function resetPanels() {
     stopSpinPanels();
     panels.forEach(function (p) {
-      p.classList.remove('stopped', 'spinning', 'slow', 'drop', 'shake-hard');
+      p.classList.remove('stopped', 'spinning', 'slow', 'drop', 'shake-hard', 'rev');
       var s = p.querySelector('span'); s.textContent = '？'; s.className = ''; s.style.animation = '';
     });
+    document.querySelector('.panels').classList.remove('zoom-center');
   }
   function sceneBigShow(text, cls) {
     sceneBig.className = 'scene-big';
@@ -979,9 +999,13 @@
   function resetDraw() {
     drawing = false;
     activeResolve = null;
+    activeOseTap = null;
     stopReachMusic();
     oseBtn.classList.remove('show');
+    oseCount.textContent = '';
+    sceneOverlay.classList.remove('blackout-on');
     ballsBox.innerHTML = '';
+    document.querySelectorAll('.mini-mascot').forEach(function (d) { d.remove(); });
     sceneOverlay.classList.remove('show');
     sceneOverlay.setAttribute('data-heat', 'normal');
     cutin.classList.remove('go');
@@ -1032,13 +1056,19 @@
       if (resolved) return;
       resolved = true;
       activeResolve = null;
+      activeOseTap = null;
       stopReachMusic();
       oseBtn.classList.remove('show');
+      oseCount.textContent = '';
+      document.querySelector('.panels').classList.remove('zoom-center');
+      sceneOverlay.classList.remove('blackout-on');
       stopSpinPanels();
       if (rank === 1) {
         stopPanel(1, '★', 'sym-gold');
         sceneOverlay.setAttribute('data-heat', 'rainbow');
-        sceneFlash.classList.remove('go'); void sceneFlash.offsetWidth; sceneFlash.classList.add('go');
+        sceneFlash.className = 'scene-flash';
+        void sceneFlash.offsetWidth;
+        sceneFlash.classList.add('go');
         sceneBigShow('大当たり！！', 'gold');
         sceneTitle.textContent = 'すごい…！';
         setMascot(mascotScene, 'win', 'そろった〜！');
@@ -1091,50 +1121,212 @@
       setMascot(mascotScene, 'suspense', 'ドキドキ…');
       startReachMusic();
     }, 3300);
-    /* 6) center reel slows down */
-    setTimeout(function () {
-      panels[1].classList.add('slow');
-      setSpinSpeed(230);
-      spawnBalls(6);
-      sceneTitle.textContent = 'ゆっくり… ゆっくり…';
-    }, 4700);
-    /* 7) rank 1 only: the cut-in */
-    setTimeout(function () {
-      if (rank !== 1 || resolved) return;
-      sceneOverlay.setAttribute('data-heat', 'gold');
-      setMascot(mascotCutin, 'cheer', null);
-      cutin.classList.remove('go'); void cutin.offsetWidth; cutin.classList.add('go');
-      tone(659, 0, 0.14, 'square', 0.13);
-      tone(880, 0.12, 0.2, 'square', 0.13);
-    }, 5600);
-    /* 8) push button prompt */
-    setTimeout(function () {
-      if (resolved) return;
-      oseBtn.classList.add('show');
-      sceneTitle.textContent = 'ボタンを おして！';
-    }, 6100);
-    /* 9) fake stop: the center reel seems to land… then slips */
-    setTimeout(function () {
-      if (resolved) return;
-      oseBtn.classList.remove('show');
-      var cls = rank === 1 ? 'sym-gold' : rank === 2 ? 'sym-blue' : 'sym-gold';
-      stopPanel(1, '★', cls);
-      panels[1].classList.add('shake-hard');
-      sceneBigShow('…！？', 'gold');
-      drumroll(0.7);
-    }, 7200);
-    /* 10) auto-resolve if the button was not pushed */
-    setTimeout(function () { resolveFinal(); }, 8100);
+    /* 6) variation patterns: the road from reach to the final stop */
+    var PATTERNS = {
+      normal: function () {
+        slowCenter(4700);
+        cutinAt(5600);
+        oseAt(6100);
+        fakeStopAt(7200);
+        setTimeout(resolveFinal, 8100);
+      },
+      gekiatsu: function () {
+        setTimeout(function () {
+          if (resolved) return;
+          sceneOverlay.setAttribute('data-heat', 'gold');
+          setMascot(mascotCutin, 'cheer', null);
+          cutin.classList.remove('go'); void cutin.offsetWidth; cutin.classList.add('go');
+          sceneBigShow('激アツ！', 'gold');
+          tone(659, 0, 0.14, 'square', 0.13); tone(880, 0.12, 0.2, 'square', 0.13);
+        }, 3500);
+        slowCenter(4900);
+        oseAt(5600);
+        fakeStopAt(6800);
+        setTimeout(resolveFinal, 7700);
+      },
+      slip2: function () {
+        slowCenter(4600);
+        oseAt(5300);
+        fakeStopAt(6400);
+        setTimeout(function () {
+          if (resolved) return;
+          resumeCenter();
+          sceneBigShow('すべった…！', 'gray');
+        }, 6950);
+        fakeStopAt(7700);
+        setTimeout(resolveFinal, 8600);
+      },
+      zenkaiten: function () {
+        setTimeout(function () {
+          if (resolved) return;
+          sceneFlash.className = 'scene-flash white';
+          void sceneFlash.offsetWidth;
+          sceneFlash.classList.add('go');
+          sceneBigShow('全回転！', 'gold');
+          resetPanels();
+          spinPanels(70);
+          setMascot(mascotScene, 'cheer', 'もういちど！');
+        }, 4300);
+        setTimeout(function () { stopPanel(0, '★', 'sym-gold'); }, 5300);
+        setTimeout(function () {
+          stopPanel(2, '★', 'sym-gold');
+          sceneBigShow('リーチ！', 'red');
+        }, 6000);
+        slowCenter(6800);
+        oseAt(7300);
+        setTimeout(resolveFinal, 8800);
+      },
+      renda: function () {
+        slowCenter(4500);
+        setTimeout(function () {
+          if (resolved) return;
+          var left = 3;
+          oseCount.textContent = 'あと' + left + '回！';
+          oseBtn.classList.add('show');
+          sceneTitle.textContent = 'ボタンを れんだ！';
+          activeOseTap = function () {
+            left--;
+            tone(900 + (3 - left) * 220, 0, 0.08, 'square', 0.15);
+            panels[1].classList.remove('shake-hard'); void panels[1].offsetWidth; panels[1].classList.add('shake-hard');
+            if (left <= 0) { activeOseTap = null; oseCount.textContent = ''; resolveFinal(); }
+            else oseCount.textContent = 'あと' + left + '回！';
+          };
+        }, 5100);
+        setTimeout(resolveFinal, 9200);
+      },
+      parade: function () {
+        slowCenter(4600);
+        setTimeout(spawnMiniMascot, 5000);
+        setTimeout(spawnMiniMascot, 5750);
+        setTimeout(spawnMiniMascot, 6500);
+        oseAt(6700);
+        fakeStopAt(7600);
+        setTimeout(resolveFinal, 8500);
+      },
+      blackout: function () {
+        slowCenter(4600);
+        oseAt(5300);
+        fakeStopAt(6400);
+        setTimeout(function () {
+          if (resolved) return;
+          oseBtn.classList.remove('show');
+          stopReachMusic();
+          sceneOverlay.classList.add('blackout-on');
+        }, 7100);
+        setTimeout(function () {
+          sceneOverlay.classList.remove('blackout-on');
+          resolveFinal();
+        }, 8000);
+      },
+      countdown: function () {
+        slowCenter(4500);
+        setTimeout(function () { sceneBigShow('3', 'gold'); tone(440, 0, 0.18, 'square', 0.13); }, 5300);
+        setTimeout(function () { sceneBigShow('2', 'gold'); tone(440, 0, 0.18, 'square', 0.13); }, 6150);
+        setTimeout(function () { sceneBigShow('1', 'gold'); tone(587, 0, 0.22, 'square', 0.15); }, 7000);
+        setTimeout(resolveFinal, 7850);
+      },
+      balls: function () {
+        setTimeout(function () { spawnBalls(10); }, 3650);
+        setTimeout(function () { spawnBalls(10); }, 4550);
+        slowCenter(4800);
+        setTimeout(function () { sceneOverlay.setAttribute('data-heat', 'gold'); spawnBalls(10); }, 5450);
+        oseAt(6050);
+        fakeStopAt(7050);
+        setTimeout(resolveFinal, 7950);
+      },
+      zoom: function () {
+        setTimeout(function () {
+          if (resolved) return;
+          document.querySelector('.panels').classList.add('zoom-center');
+          sceneTitle.textContent = 'ちかづいて…！';
+        }, 4600);
+        slowCenter(4700);
+        oseAt(6000);
+        fakeStopAt(7000);
+        setTimeout(resolveFinal, 7900);
+      },
+      reverse: function () {
+        setTimeout(function () {
+          if (resolved) return;
+          panels[1].classList.add('slow', 'rev');
+          sceneTitle.textContent = 'あれ…？ さかまわり…！？';
+        }, 4600);
+        setTimeout(function () { setSpinSpeed(80); }, 5400);
+        setTimeout(function () { setSpinSpeed(330); }, 5950);
+        setTimeout(function () { setSpinSpeed(120); }, 6550);
+        oseAt(6400);
+        fakeStopAt(7400);
+        setTimeout(resolveFinal, 8300);
+      }
+    };
+    function slowCenter(at) {
+      setTimeout(function () {
+        if (resolved) return;
+        panels[1].classList.add('slow');
+        setSpinSpeed(230);
+        spawnBalls(6);
+        sceneTitle.textContent = 'ゆっくり… ゆっくり…';
+      }, at);
+    }
+    function resumeCenter() {
+      var p = panels[1];
+      p.classList.remove('stopped', 'drop');
+      p.querySelector('span').className = '';
+      p.classList.add('spinning', 'slow');
+    }
+    function cutinAt(at) {
+      setTimeout(function () {
+        if (rank !== 1 || resolved) return;
+        sceneOverlay.setAttribute('data-heat', 'gold');
+        setMascot(mascotCutin, 'cheer', null);
+        cutin.classList.remove('go'); void cutin.offsetWidth; cutin.classList.add('go');
+        tone(659, 0, 0.14, 'square', 0.13);
+        tone(880, 0.12, 0.2, 'square', 0.13);
+      }, at);
+    }
+    function oseAt(at) {
+      setTimeout(function () {
+        if (resolved) return;
+        oseBtn.classList.add('show');
+        sceneTitle.textContent = 'ボタンを おして！';
+      }, at);
+    }
+    function fakeStopAt(at) {
+      setTimeout(function () {
+        if (resolved) return;
+        oseBtn.classList.remove('show');
+        var cls = rank === 2 ? 'sym-blue' : 'sym-gold';
+        stopPanel(1, '★', cls);
+        panels[1].classList.add('shake-hard');
+        sceneBigShow('…！？', 'gold');
+        drumroll(0.7);
+      }, at);
+    }
+    var patternNames = Object.keys(PATTERNS);
+    var forcedPattern = new URLSearchParams(location.search).get('pattern');
+    var patternName = patternNames.indexOf(forcedPattern) >= 0
+      ? forcedPattern
+      : patternNames[Math.floor(Math.random() * patternNames.length)];
+    PATTERNS[patternName]();
   }
 
-  var activeResolve = null;
+  var activeResolve = null, activeOseTap = null;
+  var oseCount = $('oseCount');
   oseBtn.addEventListener('click', function () {
+    if (activeOseTap) { activeOseTap(); return; }
     if (activeResolve) {
       tone(1568, 0, 0.1, 'square', 0.16);
       tone(2093, 0.08, 0.16, 'square', 0.14);
       activeResolve();
     }
   });
+  function spawnMiniMascot() {
+    var d = document.createElement('div');
+    d.className = 'mini-mascot';
+    d.innerHTML = mascotSVG();
+    sceneOverlay.appendChild(d);
+    setTimeout(function () { d.remove(); }, 2900);
+  }
 
   function finishWithCapsule(rank) {
     /* back to the machine: capsule drops into the tray */
