@@ -317,6 +317,66 @@
     .mascot-wrap { width: 92px; left: 4px; bottom: 4px; }
   }
 
+  /* ---------- animation scene (bikkura-pon style) ---------- */
+  #sceneOverlay {
+    position: fixed; inset: 0; z-index: 40;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh;
+    background:
+      radial-gradient(1200px 700px at 50% -10%, #2e3d6e 0%, transparent 60%),
+      radial-gradient(900px 600px at 85% 110%, #23305a 0%, transparent 55%),
+      linear-gradient(180deg, #141a30 0%, #1b2447 55%, #10162c 100%);
+    opacity: 0; pointer-events: none; transition: opacity .3s;
+  }
+  #sceneOverlay.show { opacity: 1; pointer-events: auto; }
+  .scene-title {
+    font-weight: 900; letter-spacing: .14em; color: #fff;
+    font-size: clamp(20px, 4.5vw, 34px); text-shadow: 0 3px 12px rgba(0,0,0,.5);
+    min-height: 1.4em; text-align: center; padding: 0 12px;
+  }
+  .scene-stage {
+    position: relative;
+    display: flex; align-items: flex-end; gap: clamp(2px, 2vw, 18px);
+    padding: 0 10px;
+  }
+  .scene-stage .mascot-wrap { position: relative; left: auto; bottom: auto; width: clamp(104px, 20vw, 150px); }
+  .chest-wrap { position: relative; width: clamp(180px, 38vw, 280px); }
+  .chest-svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .chest { transform-box: fill-box; transform-origin: 50% 100%; }
+  #sceneOverlay[data-phase="struggle"] .chest { animation: chestWiggle .16s linear infinite; }
+  @keyframes chestWiggle { 0% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg); } 100% { transform: rotate(-1.6deg); } }
+  .chest-lid { transform-box: fill-box; transform-origin: 4% 96%; transition: transform .5s cubic-bezier(.25, 1.7, .45, 1); }
+  #sceneOverlay[data-phase="struggle"] .chest-lid { animation: lidCreak 1.9s ease-in-out infinite; }
+  @keyframes lidCreak { 0%, 55%, 100% { transform: rotate(0deg); } 65% { transform: rotate(-7deg); } 75% { transform: rotate(-2deg); } 85% { transform: rotate(-10deg); } }
+  #sceneOverlay[data-phase="open"] .chest-lid { animation: none; transform: rotate(-104deg); }
+  #sceneOverlay[data-phase="open"][data-rank="3"] .chest-lid { transform: rotate(-34deg); }
+  .scene-glow {
+    position: absolute; left: 50%; top: 2%; width: 74%; aspect-ratio: 1.5;
+    transform: translate(-50%, -38%) scale(.4);
+    border-radius: 50%; opacity: 0; pointer-events: none;
+    transition: opacity .3s, transform .5s cubic-bezier(.2, 1.6, .4, 1);
+  }
+  #sceneOverlay[data-phase="open"] .scene-glow { opacity: 1; transform: translate(-50%, -38%) scale(1); }
+  #sceneOverlay[data-rank="1"] .scene-glow { background: radial-gradient(closest-side, #fff8d6 0%, #ffd740 45%, rgba(255, 183, 0, .55) 70%, transparent 100%); filter: blur(2px); }
+  #sceneOverlay[data-rank="2"] .scene-glow { background: radial-gradient(closest-side, #ffffff 0%, #bfe6ff 50%, rgba(140, 200, 255, .45) 75%, transparent 100%); filter: blur(2px); }
+  #sceneOverlay[data-rank="3"] .scene-glow { display: none; }
+  .scene-rays {
+    position: absolute; left: 50%; top: 16%; width: 190%; aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    background: repeating-conic-gradient(from 0deg, rgba(255, 215, 64, .30) 0deg 9deg, transparent 9deg 22deg);
+    border-radius: 50%; opacity: 0; pointer-events: none;
+    -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent 72%);
+    mask-image: radial-gradient(closest-side, #000 30%, transparent 72%);
+  }
+  #sceneOverlay[data-phase="open"][data-rank="1"] .scene-rays { opacity: 1; animation: spin 7s linear infinite; }
+  .puff {
+    position: absolute; left: 50%; top: 4%; width: 34%; aspect-ratio: 1;
+    transform: translate(-50%, -30%) scale(.3);
+    background: radial-gradient(closest-side, #cfd4dd 0%, rgba(180, 188, 200, .6) 60%, transparent 100%);
+    border-radius: 50%; opacity: 0; pointer-events: none;
+  }
+  #sceneOverlay[data-phase="open"][data-rank="3"] .puff { animation: puffUp .7s ease-out forwards; }
+  @keyframes puffUp { 0% { opacity: 0; transform: translate(-50%, -30%) scale(.3); } 35% { opacity: .95; } 100% { opacity: 0; transform: translate(-50%, -95%) scale(1.25); } }
+
   /* ---------- settings modal ---------- */
   .overlay {
     position: fixed; inset: 0; background: rgba(4,6,20,.74);
@@ -374,6 +434,33 @@
 
 <canvas id="confetti"></canvas>
 <div class="flash" id="flash"></div>
+
+<div id="sceneOverlay" data-phase="struggle" data-rank="1" aria-hidden="true">
+  <div class="scene-title" id="sceneTitle">なにかが おきる…！？</div>
+  <div class="scene-stage">
+    <div class="mascot-wrap" id="mascotScene" data-state="suspense"></div>
+    <div class="chest-wrap">
+      <div class="scene-rays"></div>
+      <div class="scene-glow"></div>
+      <div class="puff"></div>
+      <svg class="chest-svg" viewBox="0 0 120 108" aria-hidden="true">
+        <ellipse cx="60" cy="100" rx="52" ry="6.5" fill="rgba(0,0,0,.28)"/>
+        <g class="chest">
+          <rect x="10" y="38" width="100" height="60" rx="8" fill="#8a5a2b" stroke="#5d3a17" stroke-width="2.5"/>
+          <rect x="10" y="56" width="100" height="9" fill="#6f4520"/>
+          <rect x="52" y="38" width="16" height="60" fill="#c9973f"/>
+          <g class="chest-lid">
+            <path d="M10 40 L10 30 Q10 8 60 8 Q110 8 110 30 L110 40 Z" fill="#a06a33" stroke="#5d3a17" stroke-width="2.5"/>
+            <path d="M52 9.5 Q60 8.6 68 9.5 L68 40 L52 40 Z" fill="#c9973f"/>
+          </g>
+          <rect x="51" y="34" width="18" height="20" rx="4" fill="#e9b949" stroke="#8a6a14" stroke-width="2"/>
+          <circle cx="60" cy="42" r="3.4" fill="#5d3a17"/>
+          <rect x="58.2" y="42" width="3.6" height="6.5" rx="1.8" fill="#5d3a17"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</div>
 
 <div class="topbar">
   <div class="brand">くじ引き</div>
@@ -594,6 +681,8 @@
   }
   var mascotStart = setupMascot('mascotStart');
   var mascotGacha = setupMascot('mascotGacha');
+  var mascotScene = setupMascot('mascotScene');
+  var sceneOverlay = $('sceneOverlay'), sceneTitle = $('sceneTitle');
   function setMascot(wrap, state, text) {
     wrap.setAttribute('data-state', state);
     var b = wrap.querySelector('.bubble');
@@ -649,6 +738,42 @@
       tone(440, 0, 0.22, 'triangle', 0.2);
       tone(587, 0.14, 0.3, 'triangle', 0.2);
     }
+  }
+
+  function poofSound() {
+    if (!ensureAudio() || muted) return;
+    var t = audioCtx.currentTime;
+    var len = Math.floor(audioCtx.sampleRate * 0.28);
+    var buffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    var d = buffer.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    var src = audioCtx.createBufferSource(); src.buffer = buffer;
+    var f = audioCtx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 420;
+    var g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.5, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+    src.connect(f); f.connect(g); g.connect(audioCtx.destination);
+    src.start(t);
+  }
+  function buildSound(dur) {
+    if (!ensureAudio() || muted) return;
+    var t = audioCtx.currentTime;
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(150, t);
+    o.frequency.exponentialRampToValueAtTime(560, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.07, t + 0.15);
+    g.gain.setValueAtTime(0.07, t + dur - 0.12);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+  function shineSound() {
+    if (!ensureAudio() || muted) return;
+    tone(1318.5, 0, 0.22, 'sine', 0.14);
+    tone(1568, 0.085, 0.22, 'sine', 0.14);
+    tone(2093, 0.17, 0.3, 'sine', 0.14);
   }
 
   /* ================= confetti ================= */
@@ -719,6 +844,7 @@
   }
   function resetDraw() {
     drawing = false;
+    sceneOverlay.classList.remove('show');
     machine.classList.remove('drawing');
     handleBtn.classList.remove('spinning');
     handleBtn.disabled = false;
@@ -756,27 +882,56 @@
     /* 2) capsules rattle */
     setTimeout(function () {
       machine.classList.add('drawing');
-      rattle(1.25);
+      rattle(1.1);
       hint.textContent = 'なにが出るかな…？';
     }, 480);
-    /* 3) capsule drops into the tray */
+    /* 3) cut to the animation scene: the mascot vs. the treasure chest */
     setTimeout(function () {
       machine.classList.remove('drawing');
       handleBtn.classList.remove('spinning');
+      sceneOverlay.setAttribute('data-rank', String(rank));
+      sceneOverlay.setAttribute('data-phase', 'struggle');
+      sceneTitle.textContent = 'たからばこだ…！ あけられるか…！？';
+      setMascot(mascotScene, 'suspense', 'あけろ〜！');
+      sceneOverlay.classList.add('show');
+      buildSound(1.7);
+      hint.textContent = '';
+    }, 1800);
+    /* 4) the chest bursts open — its glow tells the result first */
+    setTimeout(function () {
+      sceneOverlay.setAttribute('data-phase', 'open');
+      if (rank === 1) {
+        sceneTitle.textContent = 'まぶしい…！ これは…！';
+        setMascot(mascotScene, 'win', 'すごい…！');
+        shineSound();
+      } else if (rank === 2) {
+        sceneTitle.textContent = 'ひらいた…！';
+        setMascot(mascotScene, 'happy', 'やった！');
+        shineSound();
+      } else {
+        sceneTitle.textContent = 'あれ…？';
+        setMascot(mascotScene, 'thanks', 'あれれ…？');
+        poofSound();
+      }
+    }, 3550);
+    /* 5) back to the machine: capsule drops into the tray */
+    setTimeout(function () {
+      sceneOverlay.classList.remove('show');
       trayLabel.style.visibility = 'hidden';
       dropCapsule.classList.add('show');
       pon();
-    }, 1900);
-    /* 4) capsule takes the stage and wiggles */
+      hint.textContent = 'でてきた！';
+    }, 4450);
+    /* 6) capsule takes the stage and wiggles */
     setTimeout(function () {
       dropCapsule.classList.remove('show');
       openStage.classList.add('show');
       openCapsule.classList.add('wiggle');
-      drumroll(0.85);
+      drumroll(0.6);
       hint.textContent = 'あけるよ…！';
       setMascot(mascotGacha, 'suspense', 'ドキドキ…');
-    }, 2900);
-    /* 5) POP open + result */
+    }, 5150);
+    /* 7) POP open + result */
     setTimeout(function () {
       openCapsule.classList.remove('wiggle');
       openCapsule.classList.add('opened');
@@ -790,19 +945,19 @@
       else setMascot(mascotGacha, 'thanks', 'ありがとう！');
       history['h' + rank] += 1;
       saveJSON(LS_HISTORY, history);
-    }, 3950);
+    }, 5950);
     setTimeout(function () {
       resultEl.textContent = rank + '等';
       resultEl.className = 'result rank' + rank;
       resultSub.textContent = SUBS[rank];
       resultWrap.classList.add('show');
       hint.textContent = '';
-    }, 4250);
+    }, 6250);
     setTimeout(function () {
       openStage.classList.remove('show');
       afterBtns.classList.add('show');
       drawing = false;
-    }, 4900);
+    }, 6900);
   }
   handleBtn.addEventListener('click', draw);
   $('againBtn').addEventListener('click', function () { resetDraw(); });
