@@ -386,18 +386,31 @@
   .panel span.sym-miss { color: #5f6a88; }
   .scene-stage .mascot-wrap { position: relative; left: auto; bottom: auto; width: clamp(122px, 25vw, 172px); }
   .cutin {
-    position: absolute; left: 0; right: 0; top: 40%; z-index: 6;
+    position: absolute; left: 0; right: 0; top: 24%; z-index: 8;
     display: flex; align-items: center; gap: 12px;
-    background: linear-gradient(90deg, rgba(183, 28, 28, .94), rgba(255, 87, 34, .94));
+    background: linear-gradient(90deg, rgba(183, 28, 28, .96), rgba(255, 87, 34, .96));
     border-top: 3px solid #ffd740; border-bottom: 3px solid #ffd740;
-    padding: 4px 16px;
+    padding: 6px 16px;
     transform: translateX(106%);
     pointer-events: none;
   }
   .cutin.go { animation: cutinMove 1.6s cubic-bezier(.3, .9, .3, 1) forwards; }
   @keyframes cutinMove { 0% { transform: translateX(106%); } 16% { transform: translateX(0); } 84% { transform: translateX(0); } 100% { transform: translateX(-106%); } }
-  .cutin .mascot-wrap { position: relative; left: auto; bottom: auto; width: 76px; flex: none; }
-  .cutin-text { font-weight: 900; color: #fff; letter-spacing: .14em; font-size: clamp(28px, 7.5vw, 46px); text-shadow: 0 3px 0 rgba(0,0,0,.3); }
+  .cutin .mascot-wrap { position: relative; left: auto; bottom: auto; width: 88px; flex: none; }
+  .cutin-text { font-weight: 900; color: #ffe45e; letter-spacing: .1em; font-size: clamp(36px, 9.5vw, 58px); text-shadow: 0 3px 0 #8f2b00, 0 6px 16px rgba(0, 0, 0, .45); white-space: nowrap; }
+  #sceneOverlay.lamps-fast .lamp i { animation-duration: .16s; }
+  #sceneOverlay.lamps-solid .lamp i { animation: none; background: #ffd54a; box-shadow: 0 0 10px #ffd54a; opacity: 1; }
+  #sceneOverlay.quaking .panels, #sceneOverlay.quaking .scene-mascot { animation: quakeAnim .12s linear infinite; }
+  @keyframes quakeAnim {
+    0% { transform: translate(0, 0); } 25% { transform: translate(2px, -2px); }
+    50% { transform: translate(-2px, 2px); } 75% { transform: translate(2px, 2px); }
+    100% { transform: translate(-2px, -2px); }
+  }
+  #sceneOverlay.rainbow-fx .lamp i { animation: lampChase .3s linear infinite, hueSpin 1.1s linear infinite; }
+  @keyframes hueSpin { to { filter: hue-rotate(360deg); } }
+  #sceneOverlay.slowmo-fx .panel.spinning span { animation-duration: 2.3s; }
+  .mini-mascot.stand { animation: cheerBounce .38s ease-in-out infinite alternate; }
+  @keyframes cheerBounce { from { transform: translateY(0); } to { transform: translateY(-14px); } }
   .bg-rays {
     position: absolute; left: 50%; top: 44%; width: 170vmax; aspect-ratio: 1;
     transform: translate(-50%, -50%);
@@ -1003,7 +1016,7 @@
     stopReachMusic();
     oseBtn.classList.remove('show');
     oseCount.textContent = '';
-    sceneOverlay.classList.remove('blackout-on');
+    clearPatternFx();
     ballsBox.innerHTML = '';
     document.querySelectorAll('.mini-mascot').forEach(function (d) { d.remove(); });
     sceneOverlay.classList.remove('show');
@@ -1061,7 +1074,7 @@
       oseBtn.classList.remove('show');
       oseCount.textContent = '';
       document.querySelector('.panels').classList.remove('zoom-center');
-      sceneOverlay.classList.remove('blackout-on');
+      clearPatternFx();
       stopSpinPanels();
       if (rank === 1) {
         stopPanel(1, '★', 'sym-gold');
@@ -1136,7 +1149,6 @@
           sceneOverlay.setAttribute('data-heat', 'gold');
           setMascot(mascotCutin, 'cheer', null);
           cutin.classList.remove('go'); void cutin.offsetWidth; cutin.classList.add('go');
-          sceneBigShow('激アツ！', 'gold');
           tone(659, 0, 0.14, 'square', 0.13); tone(880, 0.12, 0.2, 'square', 0.13);
         }, 3500);
         slowCenter(4900);
@@ -1257,6 +1269,88 @@
         oseAt(6400);
         fakeStopAt(7400);
         setTimeout(resolveFinal, 8300);
+      },
+      lamps: function () {
+        slowCenter(4600);
+        setTimeout(function () { sceneOverlay.classList.add('lamps-fast'); }, 4700);
+        oseAt(5600);
+        setTimeout(function () {
+          if (resolved) return;
+          oseBtn.classList.remove('show');
+          stopPanel(1, '★', rank === 2 ? 'sym-blue' : 'sym-gold');
+          panels[1].classList.add('shake-hard');
+          sceneOverlay.classList.add('lamps-solid');
+          sceneBigShow('…！？', 'gold');
+          drumroll(0.7);
+        }, 6700);
+        setTimeout(resolveFinal, 7900);
+      },
+      tenpai: function () {
+        slowCenter(4500);
+        [5600, 6350, 7100].forEach(function (at) {
+          setTimeout(function () {
+            if (resolved) return;
+            stopPanel(1, '★', 'sym-gold');
+            sceneTitle.textContent = 'そろう…！？';
+            setTimeout(function () { if (!resolved) resumeCenter(); }, 380);
+          }, at);
+        });
+        oseAt(5900);
+        setTimeout(resolveFinal, 8300);
+      },
+      ouen: function () {
+        slowCenter(4500);
+        setTimeout(function () {
+          spawnCheerMascot(6); spawnCheerMascot(44); spawnCheerMascot(82);
+          setMascot(mascotScene, 'cheer', 'がんばれー！');
+          sceneTitle.textContent = 'みんなで おうえん！';
+        }, 4900);
+        oseAt(6100);
+        fakeStopAt(7100);
+        setTimeout(resolveFinal, 8000);
+      },
+      shake: function () {
+        slowCenter(4600);
+        setTimeout(function () { sceneOverlay.classList.add('quaking'); }, 4800);
+        oseAt(5800);
+        fakeStopAt(6900);
+        setTimeout(resolveFinal, 7900);
+      },
+      rainbow: function () {
+        setTimeout(function () {
+          sceneOverlay.setAttribute('data-heat', 'rainbow');
+          sceneOverlay.classList.add('rainbow-fx');
+        }, 3400);
+        slowCenter(4800);
+        oseAt(6000);
+        fakeStopAt(7100);
+        setTimeout(resolveFinal, 8000);
+      },
+      slowmo: function () {
+        setTimeout(function () {
+          if (resolved) return;
+          sceneOverlay.classList.add('slowmo-fx');
+          setSpinSpeed(620);
+          sceneBigShow('スロー…', 'gray');
+          sceneTitle.textContent = 'じかんが ゆっくりに…';
+        }, 4500);
+        setTimeout(function () {
+          if (resolved) return;
+          sceneOverlay.classList.remove('slowmo-fx');
+          setSpinSpeed(120);
+          sceneTitle.textContent = 'いっきに！';
+        }, 6900);
+        oseAt(6300);
+        setTimeout(resolveFinal, 7900);
+      },
+      jikkyou: function () {
+        slowCenter(4500);
+        setTimeout(function () { setMascot(mascotScene, 'suspense', 'いける…！'); }, 4900);
+        setTimeout(function () { setMascot(mascotScene, 'suspense', 'まわれ…！'); }, 5650);
+        setTimeout(function () { setMascot(mascotScene, 'cheer', 'とまれ…！'); }, 6400);
+        setTimeout(function () { setMascot(mascotScene, 'cheer', 'とまれーー！'); }, 7150);
+        oseAt(6000);
+        setTimeout(resolveFinal, 8100);
       }
     };
     function slowCenter(at) {
@@ -1326,6 +1420,16 @@
     d.innerHTML = mascotSVG();
     sceneOverlay.appendChild(d);
     setTimeout(function () { d.remove(); }, 2900);
+  }
+  function spawnCheerMascot(leftPct) {
+    var d = document.createElement('div');
+    d.className = 'mini-mascot stand';
+    d.style.left = leftPct + '%';
+    d.innerHTML = mascotSVG();
+    sceneOverlay.appendChild(d);
+  }
+  function clearPatternFx() {
+    sceneOverlay.classList.remove('lamps-fast', 'lamps-solid', 'quaking', 'rainbow-fx', 'slowmo-fx', 'blackout-on');
   }
 
   function finishWithCapsule(rank) {
