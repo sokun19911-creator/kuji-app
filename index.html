@@ -26,7 +26,7 @@
   .topbar {
     flex: 0 0 auto;
     display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 14px 4px;
+    padding: 10px 14px 4px; z-index: 30;
   }
   .topbar .brand { font-size: clamp(13px, 2.2vw, 19px); font-weight: 800; letter-spacing: .14em; opacity: .85; }
   .topbar .tools { display: flex; gap: 10px; }
@@ -39,14 +39,16 @@
   }
   .icon-btn:active { background: rgba(255,255,255,.3); }
 
-  /* ---------- stage layout ---------- */
-  main {
+  /* ---------- screens ---------- */
+  .screen {
     flex: 1 1 auto; min-height: 0;
-    display: flex; flex-direction: column;
+    display: none; flex-direction: column;
     align-items: center; justify-content: space-evenly;
-    padding: 4px 16px 18px;
-    position: relative;
+    padding: 4px 16px 18px; position: relative;
   }
+  .screen.active { display: flex; animation: screenIn .38s ease both; }
+  @keyframes screenIn { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+
   .headline {
     font-size: clamp(28px, 5.4vw, 58px); font-weight: 900; letter-spacing: .05em;
     text-align: center; line-height: 1.15;
@@ -57,9 +59,45 @@
     -webkit-background-clip: text; background-clip: text; color: transparent;
     filter: drop-shadow(0 2px 6px rgba(255,170,0,.45));
   }
+  .subline { font-size: clamp(14px, 2.4vw, 20px); font-weight: 700; opacity: .85; text-align: center; letter-spacing: .08em; }
+
+  /* ---------- buttons ---------- */
+  .big-btn {
+    font-family: inherit;
+    font-size: clamp(28px, 5.6vw, 52px); font-weight: 900; letter-spacing: .1em; text-indent: .1em;
+    color: #fff;
+    background: linear-gradient(180deg, #ff8a5c 0%, #f4511e 55%, #d32f2f 100%);
+    border: 4px solid #ffe3c2; border-radius: 999px;
+    padding: clamp(12px, 2.4vh, 22px) clamp(36px, 7.6vw, 84px);
+    cursor: pointer;
+    box-shadow: 0 9px 0 #7f130d, 0 18px 34px rgba(0,0,0,.5), inset 0 2px 0 rgba(255,255,255,.45);
+    transition: transform .06s, box-shadow .06s, filter .2s;
+    animation: btnPulse 1.6s ease-in-out infinite;
+  }
+  @keyframes btnPulse {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.13); }
+  }
+  .big-btn:active { transform: translateY(6px); box-shadow: 0 3px 0 #7f130d, 0 8px 18px rgba(0,0,0,.5); animation: none; }
+  .big-btn:disabled { filter: grayscale(.5) brightness(.7); cursor: default; transform: none; animation: none; }
+  .hint { font-size: clamp(13px, 2vw, 17px); opacity: .8; font-weight: 700; letter-spacing: .06em; text-align: center; }
+  .controls { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .btn-row2 { display: none; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .btn-row2.show { display: flex; }
+  .sub-btn {
+    font-family: inherit; font-size: clamp(17px, 3vw, 24px); font-weight: 900; letter-spacing: .06em;
+    border-radius: 999px; padding: 13px 30px; cursor: pointer;
+    border: 3px solid rgba(255,255,255,.55); background: rgba(255,255,255,.12); color: #fff;
+  }
+  .sub-btn.primary {
+    background: linear-gradient(180deg, #ff8a5c, #e53935); border-color: #ffe3c2;
+    box-shadow: 0 6px 0 #7f130d;
+  }
+  .sub-btn:active { transform: translateY(3px); }
 
   /* ---------- gacha machine ---------- */
-  .machine { position: relative; width: min(300px, 62vw, 36vh); }
+  .machine { position: relative; width: min(300px, 62vw, 34vh); }
+  .machine.big { width: min(400px, 78vw, 46vh); }
   .dome {
     position: relative;
     width: 100%; aspect-ratio: 1 / 0.94;
@@ -81,19 +119,38 @@
     border-radius: 4px;
   }
   .machine-base {
-    margin: 0 auto; width: 78%;
-    padding: 12px 0 14px;
+    margin: 0 auto; width: 82%;
+    padding: 12px 10px 14px;
     background: linear-gradient(180deg, #f0564c 0%, #c22f27 55%, #9c1f19 100%);
     border-radius: 16px; border: 3px solid #ffd9a8;
     box-shadow: 0 10px 22px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.35);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .tray {
+    flex: 1 1 auto; height: clamp(40px, 6.4vh, 56px); border-radius: 10px;
+    background: #4d0f0b; border: 2px solid rgba(255,217,168,.6);
+    position: relative; overflow: visible;
     display: flex; align-items: center; justify-content: center;
   }
-  .machine-base .slot {
-    width: 48%; padding: 7px 0; border-radius: 10px;
-    background: #4d0f0b; border: 2px solid rgba(255,217,168,.6);
-    text-align: center;
-    font-weight: 900; font-size: clamp(13px, 2vw, 18px); letter-spacing: .3em; text-indent: .3em; color: #ffd9a8;
+  .tray .tray-label { font-weight: 900; font-size: clamp(11px, 1.8vw, 15px); letter-spacing: .3em; text-indent: .3em; color: rgba(255,217,168,.75); }
+  .handle {
+    flex: 0 0 auto;
+    width: clamp(52px, 8.4vh, 68px); height: clamp(52px, 8.4vh, 68px);
+    border-radius: 50%; border: 3px solid #ffd9a8;
+    background: radial-gradient(circle at 35% 30%, #ffe9b0, #f5a623 60%, #c77400);
+    cursor: pointer; position: relative;
+    box-shadow: 0 5px 12px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.6);
+    transition: filter .2s;
   }
+  .handle::before, .handle::after {
+    content: ""; position: absolute; left: 50%; top: 50%;
+    background: #7a4a00; border-radius: 4px;
+  }
+  .handle::before { width: 62%; height: 9px; transform: translate(-50%, -50%); }
+  .handle::after { width: 9px; height: 62%; transform: translate(-50%, -50%); }
+  .handle.spinning { animation: handleSpin .65s cubic-bezier(.3, .7, .4, 1) both; }
+  @keyframes handleSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .handle:disabled { filter: grayscale(.4) brightness(.75); cursor: default; }
   .drawing .dome { animation: shake .12s linear infinite; }
   .drawing .capsule { animation: bounce .34s ease-in-out infinite alternate; }
   @keyframes shake {
@@ -108,28 +165,68 @@
     to   { transform: translateY(-16px) rotate(24deg); }
   }
 
-  /* ---------- controls ---------- */
-  .controls { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-  .draw-btn {
-    font-family: inherit;
-    font-size: clamp(28px, 5.6vw, 52px); font-weight: 900; letter-spacing: .12em; text-indent: .12em;
-    color: #fff;
-    background: linear-gradient(180deg, #ff8a5c 0%, #f4511e 55%, #d32f2f 100%);
-    border: 4px solid #ffe3c2; border-radius: 999px;
-    padding: clamp(12px, 2.4vh, 22px) clamp(40px, 8vw, 88px);
-    cursor: pointer;
-    box-shadow: 0 9px 0 #7f130d, 0 18px 34px rgba(0,0,0,.5), inset 0 2px 0 rgba(255,255,255,.45);
-    transition: transform .06s, box-shadow .06s, filter .2s;
+  /* ---------- dropped capsule & opening ---------- */
+  .drop-capsule {
+    position: absolute; left: 50%; bottom: 6px;
+    width: clamp(38px, 6.4vh, 52px); aspect-ratio: 1;
+    transform: translateX(-50%);
+    display: none; z-index: 5;
   }
-  .draw-btn:active { transform: translateY(6px); box-shadow: 0 3px 0 #7f130d, 0 8px 18px rgba(0,0,0,.5); }
-  .draw-btn:disabled { filter: grayscale(.5) brightness(.7); cursor: default; transform: none; }
-  .hint { font-size: clamp(13px, 2vw, 17px); opacity: .8; font-weight: 700; letter-spacing: .06em; }
+  .drop-capsule.show { display: block; animation: dropIn .68s cubic-bezier(.3, .6, .4, 1) both; }
+  @keyframes dropIn {
+    0% { transform: translateX(-50%) translateY(-46px); }
+    55% { transform: translateX(-50%) translateY(0); }
+    72% { transform: translateX(-50%) translateY(-13px); }
+    86% { transform: translateX(-50%) translateY(0); }
+    93% { transform: translateX(-50%) translateY(-5px); }
+    100% { transform: translateX(-50%) translateY(0); }
+  }
+  .cap-half {
+    position: absolute; left: 0; width: 100%; height: 50%;
+    box-shadow: inset -4px -5px 0 rgba(0,0,0,.18), inset 3px 4px 0 rgba(255,255,255,.35);
+  }
+  .cap-top { top: 0; border-radius: 999px 999px 0 0; }
+  .cap-bottom { bottom: 0; border-radius: 0 0 999px 999px; background: #f5f5f5; }
 
-  /* ---------- result overlay ---------- */
+  .open-stage {
+    position: absolute; inset: 0; z-index: 14;
+    display: none; align-items: center; justify-content: center;
+    pointer-events: none;
+  }
+  .open-stage.show { display: flex; }
+  .open-capsule { position: relative; width: min(180px, 34vw, 26vh); aspect-ratio: 1; }
+  .open-capsule .cap-half { transition: transform .38s cubic-bezier(.3, 1.4, .5, 1), opacity .38s; }
+  .open-capsule.wiggle { animation: wiggle .3s ease-in-out 3; }
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(0deg) scale(1); }
+    25% { transform: rotate(-7deg) scale(1.03); }
+    75% { transform: rotate(7deg) scale(1.03); }
+  }
+  .open-capsule.opened .cap-top { transform: translate(-38%, -72%) rotate(-38deg); opacity: .95; }
+  .open-capsule.opened .cap-bottom { transform: translate(30%, 58%) rotate(24deg); opacity: .95; }
+  .rays {
+    position: absolute; left: 50%; top: 50%; width: 170%; aspect-ratio: 1;
+    transform: translate(-50%, -50%) scale(.2);
+    background: repeating-conic-gradient(from 0deg, rgba(255,215,80,.5) 0deg 10deg, rgba(255,215,80,0) 10deg 24deg);
+    border-radius: 50%; opacity: 0; z-index: -1;
+  }
+  .open-stage.show .rays.go { animation: raysGo 1.15s ease-out both; }
+  @keyframes raysGo {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(.2) rotate(0deg); }
+    25% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(1.25) rotate(38deg); }
+  }
+  .flash {
+    position: absolute; inset: 0; background: #fff; opacity: 0; z-index: 13; pointer-events: none;
+  }
+  .flash.go { animation: flashGo .38s ease-out both; }
+  @keyframes flashGo { 0% { opacity: 0; } 18% { opacity: .85; } 100% { opacity: 0; } }
+
+  /* ---------- result ---------- */
   .result-wrap {
     position: absolute; inset: 0;
     display: none; align-items: center; justify-content: center;
-    flex-direction: column; gap: 6px;
+    flex-direction: column; gap: 8px;
     pointer-events: none; z-index: 15; padding: 0 10px;
   }
   .result-wrap.show { display: flex; }
@@ -212,7 +309,8 @@
   .history-cell .count small { font-size: 14px; font-weight: 700; }
 
   @media (max-height: 500px) {
-    .machine { width: min(200px, 30vh); }
+    .machine { width: min(190px, 28vh); }
+    .machine.big { width: min(240px, 38vh); }
     .headline { font-size: clamp(22px, 4.4vw, 40px); }
   }
 </style>
@@ -220,6 +318,7 @@
 <body>
 
 <canvas id="confetti"></canvas>
+<div class="flash" id="flash"></div>
 
 <div class="topbar">
   <div class="brand">くじ引き</div>
@@ -230,18 +329,61 @@
   </div>
 </div>
 
-<main id="stage">
-  <div class="headline">スマホフェア <span class="accent">大抽選会</span></div>
+<!-- ===== start screen ===== -->
+<main class="screen active" id="screenStart">
+  <div>
+    <div class="headline">スマホフェア <span class="accent">大抽選会</span></div>
+    <div class="subline" style="margin-top:10px;">ガチャを回して景品を当てよう！</div>
+  </div>
 
-  <div class="machine" id="machine" aria-hidden="true">
-    <div class="dome" id="dome"></div>
+  <div class="machine" aria-hidden="true">
+    <div class="dome" id="domeStart"></div>
     <div class="machine-neck"></div>
-    <div class="machine-base"><div class="slot">くじ</div></div>
+    <div class="machine-base">
+      <div class="tray"><span class="tray-label">くじ</span></div>
+      <div class="handle" style="pointer-events:none;"></div>
+    </div>
   </div>
 
   <div class="controls">
-    <button class="draw-btn" id="drawBtn" type="button">くじを引く</button>
-    <div class="hint" id="hint">ボタンをタップしてね！</div>
+    <button class="big-btn" id="toGachaBtn" type="button">ガチャを回す</button>
+    <div class="hint">ボタンを押すとガチャ画面に進みます</div>
+  </div>
+</main>
+
+<!-- ===== gacha screen ===== -->
+<main class="screen" id="screenGacha">
+  <div class="headline" style="font-size:clamp(24px,4.6vw,46px);">さあ、回して！</div>
+
+  <div class="machine big" id="machine">
+    <div class="dome" id="dome"></div>
+    <div class="machine-neck"></div>
+    <div class="machine-base">
+      <div class="tray">
+        <span class="tray-label" id="trayLabel">くじ</span>
+        <div class="drop-capsule" id="dropCapsule">
+          <div class="cap-half cap-top" id="dropCapTop"></div>
+          <div class="cap-half cap-bottom"></div>
+        </div>
+      </div>
+      <button class="handle" id="handleBtn" type="button" aria-label="ハンドルを回す"></button>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="hint" id="hint">金色のハンドルをタップしてね！</div>
+    <div class="btn-row2" id="afterBtns">
+      <button class="sub-btn primary" id="againBtn" type="button">もう一度引く</button>
+      <button class="sub-btn" id="backBtn" type="button">スタートにもどる</button>
+    </div>
+  </div>
+
+  <div class="open-stage" id="openStage">
+    <div class="open-capsule" id="openCapsule">
+      <div class="rays" id="rays"></div>
+      <div class="cap-half cap-top" id="openCapTop"></div>
+      <div class="cap-half cap-bottom"></div>
+    </div>
   </div>
 
   <div class="result-wrap" id="resultWrap">
@@ -323,22 +465,26 @@
   var muted = false;
   try { muted = localStorage.getItem(LS_MUTED) === '1'; } catch (e) {}
 
-  /* ================= capsules ================= */
+  /* ================= capsules in domes ================= */
   var COLORS = ['#ef5350', '#42a5f5', '#66bb6a', '#ffca28', '#ab47bc', '#26a69a', '#ff7043', '#5c6bc0'];
-  var dome = $('dome');
   var POS = [
     [6, 58], [26, 66], [47, 60], [68, 64], [16, 38], [38, 44], [60, 40], [78, 44],
     [8, 74], [32, 80], [55, 78], [76, 76], [24, 52], [50, 30], [70, 24], [40, 68]
   ];
-  POS.forEach(function (p, i) {
-    var c = document.createElement('div');
-    c.className = 'capsule';
-    c.style.left = p[0] + '%';
-    c.style.top = p[1] + '%';
-    c.style.background = 'linear-gradient(180deg,' + COLORS[i % COLORS.length] + ' 0 48%, #f5f5f5 52% 100%)';
-    c.style.animationDelay = (i * 0.07) + 's';
-    dome.appendChild(c);
-  });
+  function fillDome(dome) {
+    if (!dome) return;
+    POS.forEach(function (p, i) {
+      var c = document.createElement('div');
+      c.className = 'capsule';
+      c.style.left = p[0] + '%';
+      c.style.top = p[1] + '%';
+      c.style.background = 'linear-gradient(180deg,' + COLORS[i % COLORS.length] + ' 0 48%, #f5f5f5 52% 100%)';
+      c.style.animationDelay = (i * 0.07) + 's';
+      dome.appendChild(c);
+    });
+  }
+  fillDome($('domeStart'));
+  fillDome($('dome'));
 
   /* ================= audio (WebAudio) ================= */
   var audioCtx = null;
@@ -350,26 +496,33 @@
     if (audioCtx && audioCtx.state === 'suspended') { audioCtx.resume(); }
     return audioCtx;
   }
-  function tone(freq, start, dur, type, vol) {
+  function tone(freq, start, dur, type, vol, slideTo) {
     if (muted || !audioCtx) return;
     var t = audioCtx.currentTime + start;
     var o = audioCtx.createOscillator();
     var g = audioCtx.createGain();
     o.type = type || 'sine';
     o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(vol || 0.22, t + 0.02);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g); g.connect(audioCtx.destination);
     o.start(t); o.stop(t + dur + 0.05);
   }
+  function clack() { tone(900, 0, 0.05, 'square', 0.12); tone(620, 0.09, 0.06, 'square', 0.14); tone(900, 0.2, 0.05, 'square', 0.12); tone(500, 0.32, 0.09, 'square', 0.16); }
+  function rattle(durSec) {
+    if (muted || !audioCtx) return;
+    var steps = Math.floor(durSec / 0.06);
+    for (var i = 0; i < steps; i++) tone(150 + Math.random() * 90, i * 0.06, 0.045, 'square', 0.045);
+  }
   function drumroll(durSec) {
     if (muted || !audioCtx) return;
-    var steps = Math.floor(durSec / 0.055);
-    for (var i = 0; i < steps; i++) {
-      tone(140 + Math.random() * 60, i * 0.055, 0.05, 'square', 0.05);
-    }
+    var steps = Math.floor(durSec / 0.05);
+    for (var i = 0; i < steps; i++) tone(130 + Math.random() * 50, i * 0.05, 0.04, 'square', 0.06);
   }
+  function pon() { tone(420, 0, 0.16, 'sine', 0.3, 150); }
+  function popSound() { tone(300, 0, 0.14, 'sine', 0.32, 980); }
   function fanfare(rank) {
     if (rank === 1) {
       [523, 659, 784, 1047].forEach(function (f, i) { tone(f, i * 0.11, 0.34, 'triangle', 0.26); });
@@ -414,11 +567,29 @@
     else { confettiRunning = false; ctx.clearRect(0, 0, cv.width, cv.height); }
   }
 
+  /* ================= screens ================= */
+  var screenStart = $('screenStart'), screenGacha = $('screenGacha');
+  function showScreen(which) {
+    screenStart.classList.toggle('active', which === 'start');
+    screenGacha.classList.toggle('active', which === 'gacha');
+  }
+  $('toGachaBtn').addEventListener('click', function () {
+    ensureAudio();
+    tone(784, 0, 0.14, 'triangle', 0.2); tone(1047, 0.1, 0.22, 'triangle', 0.2);
+    resetDraw();
+    showScreen('gacha');
+  });
+
   /* ================= draw flow ================= */
-  var machine = $('machine'), drawBtn = $('drawBtn'), hint = $('hint');
+  var machine = $('machine'), handleBtn = $('handleBtn'), hint = $('hint');
+  var dropCapsule = $('dropCapsule'), dropCapTop = $('dropCapTop');
+  var openStage = $('openStage'), openCapsule = $('openCapsule'), openCapTop = $('openCapTop');
+  var rays = $('rays'), flash = $('flash');
   var resultWrap = $('resultWrap'), resultEl = $('result'), resultSub = $('resultSub');
+  var afterBtns = $('afterBtns'), trayLabel = $('trayLabel');
   var drawing = false;
   var SUBS = { 1: 'おめでとうございます！', 2: 'おめでとうございます！', 3: 'ありがとうございます！' };
+  var GOLD = 'linear-gradient(180deg,#ffe97a,#f5a623)';
 
   function pickRank() {
     var r = Math.random() * 100;
@@ -426,32 +597,94 @@
     if (r < settings.p1 + settings.p2) return 2;
     return 3;
   }
+  function capColorFor(rank) {
+    if (rank === 1) return GOLD;
+    return COLORS[Math.floor(Math.random() * COLORS.length)];
+  }
+  function resetDraw() {
+    drawing = false;
+    machine.classList.remove('drawing');
+    handleBtn.classList.remove('spinning');
+    handleBtn.disabled = false;
+    dropCapsule.classList.remove('show');
+    openStage.classList.remove('show');
+    openCapsule.classList.remove('opened', 'wiggle');
+    rays.classList.remove('go');
+    resultWrap.classList.remove('show');
+    afterBtns.classList.remove('show');
+    trayLabel.style.visibility = 'visible';
+    hint.textContent = '金色のハンドルをタップしてね！';
+  }
   function draw() {
     if (drawing) return;
     drawing = true;
     ensureAudio();
-    drawBtn.disabled = true;
+    handleBtn.disabled = true;
     resultWrap.classList.remove('show');
-    machine.classList.add('drawing');
-    hint.textContent = '抽選中…';
-    drumroll(2.0);
+    afterBtns.classList.remove('show');
+    openStage.classList.remove('show');
+    openCapsule.classList.remove('opened', 'wiggle');
+    dropCapsule.classList.remove('show');
+    hint.textContent = 'ガチャガチャ…';
+
     var rank = pickRank();
+    var color = capColorFor(rank);
+    dropCapTop.style.background = color;
+    openCapTop.style.background = color;
+
+    /* 1) handle spins */
+    handleBtn.classList.add('spinning');
+    clack();
+    /* 2) capsules rattle */
+    setTimeout(function () {
+      machine.classList.add('drawing');
+      rattle(1.25);
+      hint.textContent = 'なにが出るかな…？';
+    }, 480);
+    /* 3) capsule drops into the tray */
     setTimeout(function () {
       machine.classList.remove('drawing');
-      resultEl.textContent = rank + '等';
-      resultEl.className = 'result rank' + rank;
-      resultSub.textContent = SUBS[rank];
-      resultWrap.classList.add('show');
+      handleBtn.classList.remove('spinning');
+      trayLabel.style.visibility = 'hidden';
+      dropCapsule.classList.add('show');
+      pon();
+    }, 1900);
+    /* 4) capsule takes the stage and wiggles */
+    setTimeout(function () {
+      dropCapsule.classList.remove('show');
+      openStage.classList.add('show');
+      openCapsule.classList.add('wiggle');
+      drumroll(0.85);
+      hint.textContent = 'あけるよ…！';
+    }, 2900);
+    /* 5) POP open + result */
+    setTimeout(function () {
+      openCapsule.classList.remove('wiggle');
+      openCapsule.classList.add('opened');
+      rays.classList.remove('go'); void rays.offsetWidth; rays.classList.add('go');
+      flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go');
+      popSound();
       launchConfetti(rank === 1 ? 320 : rank === 2 ? 150 : 45);
       fanfare(rank);
       history['h' + rank] += 1;
       saveJSON(LS_HISTORY, history);
-      hint.textContent = 'もう一度引くときはボタンをタップ！';
-      drawBtn.disabled = false;
+    }, 3950);
+    setTimeout(function () {
+      resultEl.textContent = rank + '等';
+      resultEl.className = 'result rank' + rank;
+      resultSub.textContent = SUBS[rank];
+      resultWrap.classList.add('show');
+      hint.textContent = '';
+    }, 4250);
+    setTimeout(function () {
+      openStage.classList.remove('show');
+      afterBtns.classList.add('show');
       drawing = false;
-    }, 2100);
+    }, 4900);
   }
-  drawBtn.addEventListener('click', draw);
+  handleBtn.addEventListener('click', draw);
+  $('againBtn').addEventListener('click', function () { resetDraw(); });
+  $('backBtn').addEventListener('click', function () { resetDraw(); showScreen('start'); });
 
   /* ================= top bar ================= */
   var muteBtn = $('muteBtn');
@@ -502,10 +735,7 @@
     if (Math.abs(total - 100) >= 0.001) return '合計が100%になるようにしてください（現在 ' + (Math.round(total * 10) / 10) + '%）。';
     return '';
   }
-  function onInput() {
-    var err = validate(readInputs(), true);
-    settingsError.textContent = err;
-  }
+  function onInput() { settingsError.textContent = validate(readInputs(), true); }
   ['p1', 'p2', 'p3'].forEach(function (k) { inputs[k].addEventListener('input', onInput); });
 
   function openSettings() {
